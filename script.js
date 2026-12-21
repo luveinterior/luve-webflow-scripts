@@ -674,6 +674,12 @@ window.__luveTouchWide = function () {
       });
   }
 
+  // Password page：密碼啱之後已經攞咗新頁 HTML，放入 cache → 轉頁唔使再等伺服器一次
+  L.seed = function (url, html) {
+    try {
+      cache.set(String(url).split("#")[0], Promise.resolve(html));
+    } catch (e) {}
+  };
   L.isShop = function (path) {
     return /^\/(furniture|catalogue)(\/|$)/.test(path || "");
   };
@@ -932,7 +938,15 @@ if (window.__luveSameLogo) window.__luveSameLogo();
       // 錯誤訊息淡入淡出（有 easing）
       P + ".luve-pw-field .field-error-msg{opacity:0;transform:translateY(-6px);transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)!important}" +
       P + ".luve-pw-field .field-error-msg.is-shown{opacity:1;transform:none}" +
-      P + "form.w-password-page[aria-busy='true'] .luve-pw-submit{opacity:.6;pointer-events:none;transition:opacity .3s ease}" +
+      // 「Password」同錯誤訊息唔係掣：唔好出手指（全站 CSS 將 label[for] 設咗 pointer）
+      P + "label.w-password-page{cursor:none!important}" +
+      P + ".luve-pw-field .field-error-msg{cursor:none!important}" +
+      // 送出緊：粒掣即刻出細 spinner，唔使等伺服器先有反應
+      P + "form.w-password-page[aria-busy='true'] .luve-pw-submit{pointer-events:none}" +
+      P + "form.w-password-page[aria-busy='true'] .luve-pw-submit .btn-text{opacity:.55;transition:opacity .25s ease}" +
+      P + ".luve-pw-submit::after{content:'';position:absolute;top:50%;right:16px;width:14px;height:14px;margin-top:-7px;border:1.5px solid rgba(240,232,221,.35);border-top-color:#f0e8dd;border-radius:50%;opacity:0;transition:opacity .25s ease;animation:luvePwSpin .8s linear infinite;z-index:3}" +
+      P + "form.w-password-page[aria-busy='true'] .luve-pw-submit::after{opacity:1}" +
+      "@keyframes luvePwSpin{to{transform:rotate(360deg)}}" +
       "@media (max-width:991px){" +
       P + "input.w-password-page.w-input{min-height:clamp(50px,6.7dvh,56px)!important;padding:0 14px!important}" +
       "}" +
@@ -1083,17 +1097,19 @@ if (window.__luveSameLogo) window.__luveSameLogo();
       redirect: "follow",
       cache: "no-store",
     })
-      .then((res) =>
-        res.text().then((html) => ({ res, html }))
-      )
-      .then(({ res, html }) => {
+      .then((res) => {
+        // 一收到回覆嘅 header 就決定（唔使等成頁 HTML 下載完）：
+        // 密碼錯 → Webflow 轉去「?e=1」，嗰頁係 401
         settled = true;
         clearTimeout(guard);
-        const wrong =
-          res.status === 401 ||
-          /[?&]e=1(&|$)/.test(res.url || "") ||
-          /class="[^"]*w-password-page/.test(html);
+        const wrong = res.status === 401 || /[?&]e=1(&|$)/.test(res.url || "");
+        const drop = () => {
+          try {
+            res.body && res.body.cancel();
+          } catch (err) {}
+        };
         if (wrong) {
+          drop();
           busy = false;
           form.removeAttribute("aria-busy");
           showError("*Incorrect password");
@@ -1112,11 +1128,17 @@ if (window.__luveSameLogo) window.__luveSameLogo();
             sessionStorage.setItem("internal-transition", "true");
           } catch (err) {}
           document.documentElement.style.backgroundColor = "#f0e8dd";
+          drop();
           location.replace(abs.href);
         } else if (life && life.enabled && life.go) {
-          busy = false;
-          life.go(new URL(target, location.href).href, { replace: true });
+          // 新頁 HTML 已經喺手：直接用嚟轉頁，唔使再問伺服器一次
+          return res.text().then((html) => {
+            busy = false;
+            if (life.seed && res.ok) life.seed(abs.href, html);
+            life.go(abs.href, { replace: true });
+          });
         } else {
+          drop();
           location.replace(target);
         }
       })
