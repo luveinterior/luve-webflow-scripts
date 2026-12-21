@@ -940,13 +940,25 @@ if (window.__luveSameLogo) window.__luveSameLogo();
       P + ".luve-pw-field .field-error-msg.is-shown{opacity:1;transform:none}" +
       // 「Password」同錯誤訊息唔係掣：唔好出手指（全站 CSS 將 label[for] 設咗 pointer）
       P + "label.w-password-page{cursor:none!important}" +
-      P + ".luve-pw-field .field-error-msg{cursor:none!important}" +
-      // 送出緊：粒掣即刻出細 spinner，唔使等伺服器先有反應
-      P + "form.w-password-page[aria-busy='true'] .luve-pw-submit{pointer-events:none}" +
-      P + "form.w-password-page[aria-busy='true'] .luve-pw-submit .btn-text{opacity:.55;transition:opacity .25s ease}" +
-      P + ".luve-pw-submit::after{content:'';position:absolute;top:50%;right:16px;width:14px;height:14px;margin-top:-7px;border:1.5px solid rgba(240,232,221,.35);border-top-color:#f0e8dd;border-radius:50%;opacity:0;transition:opacity .25s ease;animation:luvePwSpin .8s linear infinite;z-index:3}" +
-      P + "form.w-password-page[aria-busy='true'] .luve-pw-submit::after{opacity:1}" +
-      "@keyframes luvePwSpin{to{transform:rotate(360deg)}}" +
+      P + ".luve-pw-field .field-error-msg{cursor:none!important;pointer-events:auto!important}" +
+      // 送出緊：跟 Moodboard Automation 嘅「簡報 / 匯出」掣（.btn.swap）——
+      // 字向右滑走 + 模糊淡出，箭咀由左滑入置中，外圈出柔光；密碼啱 → 箭咀收、剔號畫出嚟；
+      // 密碼錯 → 倒返轉，字返嚟。時間同 easing 照抄（--out = cubic-bezier(.22,1,.36,1)）。
+      P + ".luve-pw-submit{overflow:hidden;transition:box-shadow .3s cubic-bezier(.22,1,.36,1)}" +
+      P + ".luve-pw-submit .btn-text,"+P+".luve-pw-submit .btn-arrow{transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .4s cubic-bezier(.22,1,.36,1),filter .45s cubic-bezier(.22,1,.36,1),background-color .15s ease-out,color .15s ease-out}" +
+      P + ".luve-pw-sw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;color:inherit}" +
+      P + ".luve-pw-sw svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}" +
+      P + ".luve-pw-ic{opacity:0;transform:translateX(-30px) scale(.7);filter:blur(4px);transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .4s cubic-bezier(.22,1,.36,1),filter .45s cubic-bezier(.22,1,.36,1)}" +
+      P + ".luve-pw-done{opacity:0;transform:translateX(-18px);filter:blur(5px)}" +
+      P + ".luve-pw-done svg path{stroke-dasharray:24;stroke-dashoffset:24}" +
+      P + ".luve-pw-submit.is-sending,"+P+".luve-pw-submit.is-done{pointer-events:none;box-shadow:0 0 0 5px rgba(181,140,103,.14),0 0 18px rgba(181,140,103,.3)!important}" +
+      P + ".luve-pw-submit.is-sending .btn-text,"+P+".luve-pw-submit.is-done .btn-text{transform:translateX(30px)!important;opacity:0!important;filter:blur(4px)}" +
+      P + ".luve-pw-submit.is-sending .btn-arrow,"+P+".luve-pw-submit.is-done .btn-arrow{opacity:0!important;filter:blur(4px)}" +
+      P + ".luve-pw-submit.is-sending .luve-pw-ic{opacity:1;transform:none;filter:blur(0)}" +
+      P + ".luve-pw-submit.is-done .luve-pw-ic{opacity:0;transform:scale(.6);filter:blur(4px);transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .25s cubic-bezier(.22,1,.36,1),filter .3s cubic-bezier(.22,1,.36,1)}" +
+      P + ".luve-pw-submit.is-done .luve-pw-done{opacity:1;transform:none;filter:blur(0);transition:transform .6s cubic-bezier(.22,1,.36,1) .08s,opacity .45s cubic-bezier(.22,1,.36,1) .08s,filter .5s cubic-bezier(.22,1,.36,1) .08s}" +
+      P + ".luve-pw-submit.is-done .luve-pw-done svg path{stroke-dashoffset:0;transition:stroke-dashoffset .5s cubic-bezier(.65,0,.35,1) .22s}" +
+      "@media (prefers-reduced-motion:reduce){" + P + ".luve-pw-submit *{transition:none!important}}" +
       "@media (max-width:991px){" +
       P + "input.w-password-page.w-input{min-height:clamp(50px,6.7dvh,56px)!important;padding:0 14px!important}" +
       "}" +
@@ -1056,7 +1068,10 @@ if (window.__luveSameLogo) window.__luveSameLogo();
     const btn = document.createElement("button");
     btn.type = "submit";
     btn.className = "btn-wrapper is-home luve-pw-submit";
-    btn.innerHTML = '<div class="btn-arrow"></div><div class="btn-text">Submit</div>';
+    btn.innerHTML =
+      '<div class="btn-arrow"></div><div class="btn-text">Submit</div>' +
+      '<span class="luve-pw-sw luve-pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>' +
+      '<span class="luve-pw-sw luve-pw-done" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
     old.parentNode.insertBefore(btn, old);
     old.style.display = "none";
     old.tabIndex = -1;
@@ -1066,8 +1081,21 @@ if (window.__luveSameLogo) window.__luveSameLogo();
   // 4. 背景送出密碼：錯就留喺原位出訊息；啱就用網站嘅轉頁（Section 00）直接入去，
   //    唔再成頁 reload（之前要再 POST 多次，有時卡住冇反應，又會出 slogan loader）。
   let busy = false;
+  const swBtn = () => form.querySelector(".luve-pw-submit");
+  const swap = (state) => {
+    const b = swBtn();
+    if (!b) return;
+    if (state === "sending") {
+      // 箭咀 / 剔號用返粒掣當時啲字嘅顏色（hover 時係深啡，平時係 Brand Light）
+      const tx = b.querySelector(".btn-text");
+      if (tx) b.querySelectorAll(".luve-pw-sw").forEach((n) => (n.style.color = getComputedStyle(tx).color));
+    }
+    b.classList.toggle("is-sending", state === "sending");
+    b.classList.toggle("is-done", state === "done");
+  };
   function nativeSubmit() {
     busy = false;
+    swap(null);
     form.removeAttribute("aria-busy");
     HTMLFormElement.prototype.submit.call(form);
   }
@@ -1083,6 +1111,7 @@ if (window.__luveSameLogo) window.__luveSameLogo();
     if (!window.fetch || !window.URLSearchParams) return nativeSubmit(); // 舊瀏覽器
     busy = true;
     form.setAttribute("aria-busy", "true");
+    swap("sending");
     const pageInput = form.querySelector("input[name='page']");
     const target = (pageInput && pageInput.value) || location.pathname + location.search;
     const body = new URLSearchParams(new FormData(form));
@@ -1111,6 +1140,7 @@ if (window.__luveSameLogo) window.__luveSameLogo();
         if (wrong) {
           drop();
           busy = false;
+          swap(null); // 倒返轉：箭咀走、字返嚟
           form.removeAttribute("aria-busy");
           showError("*Incorrect password");
           try {
@@ -1119,7 +1149,8 @@ if (window.__luveSameLogo) window.__luveSameLogo();
           } catch (err) {}
           return;
         }
-        // 密碼啱：cookie 已經寫好 → 用網站轉頁入去（同 Home → Projects 一樣）
+        // 密碼啱：cookie 已經寫好 → 剔號畫出嚟，再用網站轉頁入去（同 Home → Projects 一樣）
+        swap("done");
         const life = window.__luveLife;
         const abs = new URL(target, location.href);
         if (life && life.isShop && life.isShop(abs.pathname)) {
@@ -1132,7 +1163,8 @@ if (window.__luveSameLogo) window.__luveSameLogo();
           location.replace(abs.href);
         } else if (life && life.enabled && life.go) {
           // 新頁 HTML 已經喺手：直接用嚟轉頁，唔使再問伺服器一次
-          return res.text().then((html) => {
+          // 等剔號畫完（約 0.7 秒，同時下載緊新頁）先轉頁
+          return Promise.all([res.text(), new Promise((r) => setTimeout(r, 700))]).then(([html]) => {
             busy = false;
             if (life.seed && res.ok) life.seed(abs.href, html);
             life.go(abs.href, { replace: true });
@@ -2912,7 +2944,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // Profile：About 標題 + Studio Recognition（Awards / Publications）
   //   只有 cursor 真係壓住啲字先變透明 warm；喺空白位（欄位空位、行距）
   //   保持正常啡色波點
-  const TEXT_ONLY_AREAS = ".cover-about-title, .studio-recognition-bottom";
+  // Password 頁：「Password」同「*Incorrect password」都係字：壓住啲字先透明，旁邊空位正常
+  const TEXT_ONLY_AREAS =
+    ".cover-about-title, .studio-recognition-bottom, .luve-pw-field label.w-password-page, .luve-pw-field .field-error-msg";
   const pointOverText = (x, y) => {
     const el = document.elementFromPoint(x, y);
     if (!el || !el.closest(TEXT_ONLY_AREAS)) return false;
