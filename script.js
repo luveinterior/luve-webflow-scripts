@@ -942,12 +942,17 @@ if (window.__luveSameLogo) window.__luveSameLogo();
       P + "label.w-password-page{cursor:none!important}" +
       P + ".luve-pw-field .field-error-msg{cursor:none!important;pointer-events:auto!important}" +
       // 送出緊：跟 Moodboard Automation 嘅「簡報 / 匯出」掣（.btn.swap）——
-      // 字向右滑走 + 模糊淡出，箭咀由左滑入置中，外圈出柔光；密碼啱 → 箭咀收、剔號畫出嚟；
+      // 字向右滑走 + 模糊淡出，LUVÉ logo loading 由左滑入置中，外圈出柔光；密碼啱 → logo 收、剔號畫出嚟；
       // 密碼錯 → 倒返轉，字返嚟。時間同 easing 照抄（--out = cubic-bezier(.22,1,.36,1)）。
       P + ".luve-pw-submit{overflow:hidden;transition:box-shadow .3s cubic-bezier(.22,1,.36,1)}" +
       P + ".luve-pw-submit .btn-text,"+P+".luve-pw-submit .btn-arrow{transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .4s cubic-bezier(.22,1,.36,1),filter .45s cubic-bezier(.22,1,.36,1),background-color .15s ease-out,color .15s ease-out}" +
       P + ".luve-pw-sw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;color:inherit}" +
-      P + ".luve-pw-sw svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}" +
+      P + ".luve-pw-done svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}" +
+      // LUVÉ logo loading（同 Contact SUBMIT：17px 高，四個字母輪流由淡變實）
+      P + ".luve-pw-logo{display:block;height:17px;width:auto;transform:translateY(-1px)}" +
+      P + ".luve-pw-logo path{opacity:.25;animation:luvePwLogo 1.2s ease-in-out infinite}" +
+      P + ".luve-pw-logo path:nth-child(2){animation-delay:.15s}" + P + ".luve-pw-logo path:nth-child(3){animation-delay:.3s}" + P + ".luve-pw-logo path:nth-child(4){animation-delay:.45s}" +
+      "@keyframes luvePwLogo{0%,100%{opacity:.25}35%{opacity:1}}" +
       P + ".luve-pw-ic{opacity:0;transform:translateX(-30px) scale(.7);filter:blur(4px);transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .4s cubic-bezier(.22,1,.36,1),filter .45s cubic-bezier(.22,1,.36,1)}" +
       P + ".luve-pw-done{opacity:0;transform:translateX(-18px);filter:blur(5px)}" +
       P + ".luve-pw-done svg path{stroke-dasharray:24;stroke-dashoffset:24}" +
@@ -1070,7 +1075,8 @@ if (window.__luveSameLogo) window.__luveSameLogo();
     btn.className = "btn-wrapper is-home luve-pw-submit";
     btn.innerHTML =
       '<div class="btn-arrow"></div><div class="btn-text">Submit</div>' +
-      '<span class="luve-pw-sw luve-pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>' +
+      // 送出緊：同 Contact / GET IN TOUCH 嘅 SUBMIT 一樣，用 LUVÉ logo loading
+      '<span class="luve-pw-sw luve-pw-ic" aria-hidden="true"><svg class="luve-pw-logo" viewBox="20 6 794 248" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M22.3,246.48h22.82V74.12h-22.82v-4.64h92.12v4.64h-25.35v172.36h32.39c49.86,0,61.13-22.19,61.13-52.12v-5.16h5.07v61.93H22.3v-4.64Z"/><path d="M206.73,69.84h88.74v4.64h-22.82v113.53c0,33.03,8.17,58.31,49.3,58.31,27.33,0,50.42-17.03,50.42-52.12v-98.05c0-14.96-4.51-21.67-18.87-21.67h-8.17v-4.64h78.6v4.64h-30.15c-10.14,0-14.65,6.71-14.65,21.67v96.5c0,37.93-22.54,62.96-74.37,62.96-45.92,0-76.06-24.25-76.06-64.25v-116.88h-21.97v-4.64Z"/><path d="M423.93,69.84h94.65v4.64h-27.33l52.4,129.01,41.41-102.95c1.97-5.16,3.38-11.61,3.38-16.51,0-6.19-4.23-9.55-13.8-9.55h-7.33v-4.64h53.81v4.64h-4.51c-7.61,0-13.8,2.32-25.35,30.45l-61.97,150.68h-11.27l-74.09-181.13h-20v-4.64Z"/><path d="M654.23,246.84h22.82V74.48h-55.92v-4.64h190.58v51.35h-5.07v-3.61c0-23.48-18.87-43.09-52.4-43.09h-33.24v78.95h19.44c18.31,0,27.89-9.55,27.89-34.06v-2.84h5.07v81.53h-5.07v-5.93c0-18.32-9.58-34.06-27.89-34.06h-19.44v88.76h40.57c46.2,0,52.96-35.09,52.96-49.8v-3.61h5.07v58.05h-165.36v-4.64ZM750.86,23.4c6.76-12.39,7.61-14.19,16.06-14.19,7.89,0,10.7,2.58,10.7,6.45,0,1.81-2.25,5.93-6.76,10.32l-36.9,35.86h-3.66l20.56-38.44Z"/></g></svg></span>' +
       '<span class="luve-pw-sw luve-pw-done" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
     old.parentNode.insertBefore(btn, old);
     old.style.display = "none";
@@ -1086,7 +1092,7 @@ if (window.__luveSameLogo) window.__luveSameLogo();
     const b = swBtn();
     if (!b) return;
     if (state === "sending") {
-      // 箭咀 / 剔號用返粒掣當時啲字嘅顏色（hover 時係深啡，平時係 Brand Light）
+      // logo / 剔號用返粒掣當時啲字嘅顏色（hover 時係深啡，平時係 Brand Light）
       const tx = b.querySelector(".btn-text");
       if (tx) b.querySelectorAll(".luve-pw-sw").forEach((n) => (n.style.color = getComputedStyle(tx).color));
     }
@@ -1140,7 +1146,7 @@ if (window.__luveSameLogo) window.__luveSameLogo();
         if (wrong) {
           drop();
           busy = false;
-          swap(null); // 倒返轉：箭咀走、字返嚟
+          swap(null); // 倒返轉：logo 走、字返嚟
           form.removeAttribute("aria-busy");
           showError("*Incorrect password");
           try {
