@@ -5819,6 +5819,7 @@ document.addEventListener("DOMContentLoaded", function () {
   resizeObserver.observe(document.body);
 
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    if (anchor.closest(".sr-main")) return; // Showroom 頁自己處理（Section 51）
     anchor.addEventListener("click", function (e) {
       e.preventDefault();
       // href="#" (e.g. Contact page links handled by other scripts) is not a scroll target
