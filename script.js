@@ -11008,6 +11008,7 @@ initPopupHoverReveal({
     html.sr-night .sr-hero-img.is-night,html.sr-night .sr-photo-img.is-night{opacity:1}
     .sr-photo-img{scale:1;transition:scale 1.4s ${out}}
     @media (hover:hover){.sr-photo:hover .sr-photo-img,.sr-visit-photo:hover .sr-photo-img{scale:1.045}}
+    :is(.sr-hero-title,.sr-room-title,.sr-visit-title)>div{padding-block:.2em!important;margin-block:-.2em!important}
     .sr-index-link{opacity:1;transition:opacity .4s ease}
     @media (hover:hover){.sr-index-link:not(.is-on){opacity:.62}}
     .sr-index-img{opacity:0;transition:opacity .7s ${io}}
