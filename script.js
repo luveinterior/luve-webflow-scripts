@@ -11013,6 +11013,7 @@ initPopupHoverReveal({
     .sr-photo-img{scale:1;transition:scale 1.4s ${out}}
     @media (hover:hover){.sr-photo:hover .sr-photo-img{scale:1.045}}
     :is(.sr-hero-title,.sr-room-title,.sr-visit-title)>div{padding-block:.2em!important;margin-block:-.2em!important}
+    .sr-index-link,.sr-index-link:hover{color:var(${INK})!important}
     .sr-index-img{opacity:0;transition:opacity .7s ${io}}
     .sr-index-img.is-on{opacity:1}
     .sr-room-photos{scroll-snap-type:x mandatory;scroll-padding-inline:1.25rem;scrollbar-width:none}
@@ -11034,6 +11035,7 @@ initPopupHoverReveal({
     .sr-mode-btn[aria-pressed="true"]::before{transition:opacity .15s}
     @media (hover:hover){.sr-mode .sr-mode-btn[aria-pressed="false"]:hover{color:var(--sw-on-ink)}.sr-mode-btn[aria-pressed="false"]:hover::before{opacity:1;transform:none}}
     .sr-mode-nav{position:fixed;z-index:9998;pointer-events:none;clip-path:inset(-12px -24px -2px -24px)}
+    html:not(.sr-night) .sr-mode-nav{--sw-bg:rgba(255,255,255,.55);--sw-edge:rgba(121,94,73,.2)}
     .sr-mode-nav .sr-mode{position:relative;inset:auto;padding:3px;height:100%;box-sizing:border-box;translate:0 calc(100% + 10px);transition:background-color .9s ${io},box-shadow .9s ${io},translate .55s cubic-bezier(.645,.045,.355,1)}
     .sr-mode-nav.is-on{pointer-events:auto}
     .sr-mode-nav.is-on .sr-mode{translate:0 0;transition:background-color .9s ${io},box-shadow .9s ${io},translate .75s cubic-bezier(.215,.61,.355,1) .22s}
@@ -11102,6 +11104,7 @@ initPopupHoverReveal({
     nav.appendChild(top.cloneNode(true));
     document.body.appendChild(nav);
     top.classList.add("sr-mode-top");
+    top.style.fontFamily = getComputedStyle(main).fontFamily;
     // out of <main>, so nothing on the page can sit above it or move it
     document.body.appendChild(top);
 
