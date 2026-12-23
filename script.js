@@ -11049,7 +11049,7 @@ initPopupHoverReveal({
     @media (min-width:768px) and (max-width:991px){html body .sr-index.is-pinned{grid-template-columns:minmax(0,.82fr) minmax(0,1fr)}}
     @media (max-width:767px){
       html body .sr-index.is-pinned{display:flex;flex-direction:column}
-      html body .sr-index.is-pinned::after{content:"";flex:none;height:var(--irun)}
+      html body .sr-index.is-pinned::after{content:"";order:3;flex:none;height:var(--irun)}
       html body .sr-index.is-pinned .sr-index-left{display:contents}
       .sr-index.is-pinned .sr-intro{margin-bottom:48px}
       html body .sr-index.is-pinned .sr-index-photos{display:block;order:1;flex:none;width:100%;height:var(--iph);margin-bottom:calc(var(--ilist) + 22px)}
@@ -11688,7 +11688,7 @@ initPopupHoverReveal({
   const arm = '<path d="M12 12V2.5M12 6.2 9.6 4.2M12 6.2l2.4-2"/>';
   const arms = [0, 60, 120, 180, 240, 300].map((d) => '<g transform="rotate(' + d + ' 12 12)">' + arm + "</g>").join("");
   const crystal =
-    '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><g stroke="rgba(150,118,90,.42)" stroke-width="2.3">' + arms + '</g><g stroke="#fff" stroke-width="1.15">' + arms + "</g></svg>";
+    '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><g stroke="rgba(150,116,88,.62)" stroke-width="2.3">' + arms + '</g><g stroke="#fff" stroke-width="1.15">' + arms + "</g></svg>";
   const box = document.createElement("div");
   box.id = "luve-snow";
   box.setAttribute("aria-hidden", "true");
@@ -11699,7 +11699,7 @@ initPopupHoverReveal({
     html:has(input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus) #luve-snow{opacity:0;transition-duration:.4s}
     #luve-snow i{position:absolute;top:-30px;display:block;animation:luve-snow-fall linear infinite}
     #luve-snow b{display:block;width:100%;height:100%;animation:luve-snow-sway ease-in-out infinite alternate}
-    #luve-snow .dot b{border-radius:50%;background:radial-gradient(circle,#fff 0 38%,rgba(255,255,255,.75) 50%,rgba(160,128,100,.3) 60%,rgba(160,128,100,0) 72%)}
+    #luve-snow .dot b{border-radius:50%;background:radial-gradient(circle,#fff 0 38%,rgba(255,255,255,.85) 48%,rgba(150,116,88,.5) 58%,rgba(150,116,88,0) 72%)}
     #luve-snow svg{display:block;width:100%;height:100%}
     @keyframes luve-snow-fall{to{transform:translate3d(0,calc(100vh + 60px),0)}}
     @supports (height:100lvh){@keyframes luve-snow-fall{to{transform:translate3d(0,calc(100lvh + 60px),0)}}}
