@@ -11500,15 +11500,15 @@ initPopupHoverReveal({
     ${W} .fp-card::after{background:linear-gradient(180deg,rgba(28,15,6,0) 38%,rgba(28,15,6,.74));opacity:0}
     ${W} .is-open .fp-card::before{opacity:0}
     ${W} .is-open .fp-card::after{opacity:1}
-    ${W} .project-info-row{display:flex!important;align-items:baseline;gap:10px;position:absolute;left:var(--pad);right:auto;top:0;z-index:3;width:max-content;height:var(--shut);padding:0;margin:0;color:#f0e8dd;opacity:1!important;visibility:visible!important;pointer-events:none;transform:translate3d(0,var(--ty),0)!important;transition:transform ${T}!important}
-    ${W} .testimonials-project-name{width:auto;margin:0;padding:0;font-size:var(--fs);line-height:var(--shut);color:#f0e8dd;white-space:nowrap;transform-origin:0 62%;transition:transform ${T}}
+    ${W} .project-info-row{display:flex!important;flex-flow:row nowrap;align-items:baseline;justify-content:flex-start;gap:10px;position:absolute;left:var(--pad);right:auto;top:0;z-index:3;width:max-content;height:var(--shut);padding:0;margin:0;color:#f0e8dd;opacity:1!important;visibility:visible!important;pointer-events:none;transform:translate3d(0,var(--ty),0)!important;transition:transform ${T}!important}
+    ${W} .testimonials-project-name{width:auto;margin:0;padding:0;font-family:"Bauer Bodoni",Arial,sans-serif;font-weight:700;letter-spacing:-.03em;font-size:var(--fs);line-height:var(--shut);color:#f0e8dd;white-space:nowrap;transform-origin:0 62%;transition:transform ${T}}
     ${W} .testimonials-project-size{width:auto;margin:0;font-size:var(--fz);line-height:var(--shut);color:#f0e8dd;white-space:nowrap;opacity:.86;transition:transform ${T}}
     ${W} .is-open .testimonials-project-name{transform:scale(1.45)}
     ${W} .is-open .testimonials-project-size{transform:translateX(var(--sx))}
     ${W} .fp-static-content{display:block;position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);z-index:4;width:auto;pointer-events:none;opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}
     ${W} .is-open .fp-static-content{opacity:1;transform:none;transition:opacity .5s ease .28s,transform .6s cubic-bezier(.22,1,.36,1) .28s}
     ${W} .fp-static-title{display:none}
-    ${W} .fp-style-label{display:block;margin:0;color:#f0e8dd;font-size:13px;line-height:1.35}
+    ${W} .fp-style-label{display:block;margin:0;color:#f0e8dd;font-size:13px;font-weight:400;line-height:1.35}
     ${W} .fp-static-text{display:none;margin:8px 0 0;color:#f0e8dd;opacity:.86;font-size:14px;line-height:1.45;width:auto;max-width:34rem}
     @media (min-width:768px){${W} .fp-static-text{display:block}${W} .fp-style-label{font-size:15px}}
     @media (prefers-reduced-motion:reduce){${W} *{transition:none!important}}`;
@@ -11554,12 +11554,12 @@ initPopupHoverReveal({
     const h = open + (n - 1) * (shut + gap);
     const top = Math.round(nav + Math.max(0, (room - h) / 2));
     m = { gap, pad, shut, open, h, top, run: n * (phone ? 105 : 130) };
-    const v = { "--gap": gap, "--pad": pad, "--shut": shut, "--open": open, "--h": h, "--top": top, "--run": m.run, "--fs": phone ? 19 : 25, "--fz": phone ? 12 : 14 };
+    const v = { "--gap": gap, "--pad": pad, "--shut": shut, "--open": open, "--h": h, "--top": top, "--run": m.run, "--fs": phone ? 20 : 27, "--fz": phone ? 12 : 14 };
     Object.keys(v).forEach((k) => wrap.style.setProperty(k, v[k] + "px"));
     let bg = "", e = wrap;
     while (e && (!bg || bg === "rgba(0, 0, 0, 0)")) { bg = getComputedStyle(e).backgroundColor; e = e.parentElement; }
     wrap.style.setProperty("--bg", bg);
-    items.forEach((it, i) => it.style.setProperty("--sx", Math.round(names[i].offsetWidth * 0.45) + "px"));
+    items.forEach((it, i) => it.style.setProperty("--sx", Math.round(names[i].offsetWidth * 0.45 + 2) + "px"));
     draw();
   };
   const start = () => col.getBoundingClientRect().top + window.scrollY - m.top; // where the rows stop
