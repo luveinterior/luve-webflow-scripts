@@ -5456,7 +5456,7 @@ function initSmartLoader() {
     return;
   }
 
-  // Head Code 有個純 CSS 保險：9 秒後 script 仍未開到，loader 自己淡出。
+  // Footer Code 有個純 CSS 保險：9 秒後 script 仍未開到，loader 自己淡出。
   // 行到呢度即係 script 開到：熄咗保險；如果佢已經淡出咗，就唔好再彈返出嚟
   const lifted = getComputedStyle(loader).visibility === "hidden";
   loader.style.animation = "none";
@@ -11202,7 +11202,7 @@ initPopupHoverReveal({
             const edge = innerWidth < 768 ? 16 : right;
             tip.style.top = Math.round(below ? mid + top.offsetHeight / 2 + 14 : mid - tip.offsetHeight / 2) + "px";
             tip.style.left = "auto";
-            tip.style.right = (below ? edge : right + top.offsetWidth + 16) + "px";
+            tip.style.right = (below ? edge : right + top.offsetWidth + 20) + "px";
             tip.style.setProperty("--tip-tail", right + top.offsetWidth / 2 - edge + "px");
           }
         }
