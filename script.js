@@ -11589,11 +11589,6 @@ initPopupHoverReveal({
   const names = items.map((i) => i.querySelector(".testimonials-project-name"));
   const caps = items.map((i) => i.querySelector(".fp-static-content"));
   let cur = 0, m = null, wasW = 0;
-  cards.forEach((c) => {
-    if (!c.querySelector(".fp-row-ico"))
-      c.insertAdjacentHTML("beforeend", '<svg class="fp-row-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>');
-  });
-
   const top = []; // where each row sits inside the list
   const draw = () => {
     let y = 0;
@@ -11614,10 +11609,19 @@ initPopupHoverReveal({
     wrap.classList.toggle("luve-fp", on);
     if (!on) {
       wrap.classList.remove("is-ready");
-      cards.forEach((c) => c.removeAttribute("aria-expanded"));
+      cards.forEach((c) => {
+        c.removeAttribute("aria-expanded");
+        const ico = c.querySelector(".fp-row-ico");
+        if (ico) ico.remove();
+      });
       m = null;
       return;
     }
+    // the + only exists while the rows do: desktop never gets it
+    cards.forEach((c) => {
+      if (!c.querySelector(".fp-row-ico"))
+        c.insertAdjacentHTML("beforeend", '<svg class="fp-row-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>');
+    });
     const phone = innerWidth < 768, w = list.offsetWidth;
     m = { gap: phone ? 10 : 14, shut: phone ? 60 : 84, open: Math.round(phone ? w * 0.78 : Math.min(w * 0.58, innerHeight * 0.62)) };
     const v = { "--gap": m.gap, "--shut": m.shut, "--open": m.open, "--pad": phone ? 16 : 24, "--after": phone ? 26 : 34, "--fs": phone ? 21 : 28, "--fz": phone ? 12 : 14 };
