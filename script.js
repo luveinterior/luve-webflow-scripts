@@ -11081,7 +11081,7 @@ initPopupHoverReveal({
     /* 慢慢流過嘅漸變，同 Moodboard Automation 粒 pill 一樣嘅顏色 */
     .sr-tip-glass::before{content:"";position:absolute;inset:40px;background:linear-gradient(100deg,rgba(233,214,190,0) 0%,rgba(212,181,145,.16) 16%,rgba(233,214,190,.42) 32%,rgba(212,181,145,.06) 50%,rgba(212,181,145,.3) 68%,rgba(169,128,95,.1) 84%,rgba(233,214,190,0) 100%) 0 0/200% 100%;animation:luve-sr-flow 9s linear infinite}
     @keyframes luve-sr-flow{to{background-position:-200% 0}}
-    .sr-tip-edge{inset:0;width:100%;height:100%;overflow:visible}
+    .sr-tip-edge{inset:0;width:100%;height:100%;overflow:visible!important}
     .sr-tip-word{inset:0;display:flex;align-items:center;justify-content:center;line-height:1;transform:translateY(var(--word-y,3px));text-shadow:0 1px 5px rgba(28,15,6,.38)}
     .sr-mode-tip:not(.is-on) *,.sr-mode-tip:not(.is-on) .sr-tip-glass::before{animation-play-state:paused}
     .sr-mode-tip.is-below .sr-tip-tilt{transform-origin:calc(100% - var(--tail,40px) * 2) 0;transform:perspective(840px) rotateX(-70deg)}
