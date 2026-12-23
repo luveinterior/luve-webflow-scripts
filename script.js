@@ -11001,7 +11001,7 @@ initPopupHoverReveal({
 //       頁頂：Designer 入面粒 .sr-mode，半透明玻璃、淨係 icon，放 burger 左邊，一 scroll 一齊淡出
 //       提示氣泡：Designer 入面嘅 .sr-mode-tip（字喺 Designer 改；夜晚嗰句 = 佢嘅 data-night-text），指住粒掣；轉過一次就收埋，滑鼠指住粒掣先再出
 //       落咗去：script 複製一粒淨係得 icon 嘅，喺 GET IN TOUCH 左邊，同兩粒掣一齊升上嚟
-//       手機頂部位置唔夠兩個 icon，淨係出一粒圓掣（日頭見到月亮、夜晚見到太陽）
+//       手機：頁頂嗰粒放右下角（返頂掣同一個位），淨係出一粒圓掣（日頭見到月亮、夜晚見到太陽），提示字喺粒掣入面打開
 //   - 空間列表：hover 變色同 Profile 嘅 Services 一樣；click 用 ease in out 捲落去對應空間
 //   - 相片：入場由下揭開；hover 慢慢放大
 //   - GET IN TOUCH（data-sr-enquire）：打開 enquiry panel
@@ -11079,6 +11079,7 @@ initPopupHoverReveal({
     @keyframes luve-sr-flow{to{background-position:-200% 0}}
     .sr-tip-word{line-height:1;transform:translateY(var(--word-y,0))}
     .sr-mode-tip.is-nav{z-index:9999}
+    @media (max-width:991px){.sr-mode-tip{font-size:13px}.sr-tip-card{height:34px;padding:0 18px}}
     .sr-mode-tip.is-nav .sr-tip-card{background:rgba(106,80,61,.86)}
     /* hover 粒掣：圍邊有一道光慢慢轉 */
     @property --luve-ring{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -11088,6 +11089,8 @@ initPopupHoverReveal({
     .sr-mode::after{content:"";position:absolute;inset:-1px;padding:2px;border-radius:999px;pointer-events:none;opacity:0;background:conic-gradient(from var(--luve-ring),transparent 0deg,var(--ring-a) 70deg,var(--ring-b) 100deg,transparent 150deg,transparent 180deg,var(--ring-a) 250deg,var(--ring-b) 280deg,transparent 330deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:luve-sr-ring 5.5s cubic-bezier(.45,.05,.55,.95) infinite paused;transition:opacity .8s ${io}}
     @keyframes luve-sr-ring{to{--luve-ring:360deg}}
     @media (hover:hover){.sr-mode:hover::after{opacity:1;animation-play-state:running}}
+    @media (hover:none){.sr-mode::after{opacity:1;animation-play-state:running}}
+    @media (max-width:767px){.sr-mode::after{opacity:1;animation-play-state:running}}
     /* 品牌句子 + 大相（同 Home 段片一樣，scroll 到放滿先行落去） */
     .sr-reel{overflow:hidden}
     .sr-reel-media{overflow:hidden;will-change:transform}
@@ -11101,9 +11104,6 @@ initPopupHoverReveal({
     }
     .sr-mode .sr-mode-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     @media (max-width:767px){
-      .sr-mode.sr-mode-top{width:42px;padding:0}
-      .sr-mode-top .sr-mode-btn{width:auto}
-      .sr-mode-top.is-away{transition-duration:.9s,.9s,.2s,0s}
       .sr-mode-nav{width:auto!important}
       .sr-mode-nav .sr-mode{padding:0;width:auto;aspect-ratio:1;translate:0 calc(100% + 10px);transition:translate .38s cubic-bezier(.55,.055,.675,.19)}
       .sr-mode-nav.is-on .sr-mode{transition:background-color .9s ${io},box-shadow .9s ${io},translate .6s cubic-bezier(.215,.61,.355,1) .22s}
@@ -11112,7 +11112,23 @@ initPopupHoverReveal({
       .sr-mode .sr-mode-btn[aria-pressed="true"]{opacity:0;transform:rotate(-60deg) scale(.6);pointer-events:none}
     }
     @media (max-width:389px){html body.body-showroom [data-enq-action=open].enq-trigger,html body.body-showroom .floating-burger-btn.floating-burger-btn{padding-inline:11px!important}}
-    @media (max-width:389px){.sr-mode.sr-mode-top{width:36px;height:36px;--sw-ic:18px}}
+    /* 手機頁頂粒掣：放喺返頂掣同一個位（返頂掣 scroll 落去先出，兩粒唔會同時見到）。
+       提示字喺粒掣入面向左打開，再自己收返埋，成粒都撳得 */
+    .sr-mode-label{display:none}
+    @media (max-width:767px){
+      .sr-mode-tip{display:none}
+      .sr-mode.sr-mode-top{top:auto;left:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;--sw-ic:20px;--sw-bg:rgba(60,42,30,.3);transform:translateZ(0);transition:width .9s ${io},opacity .35s ease .3s,visibility 0s linear .3s}
+      .sr-mode.sr-mode-top.is-open{width:var(--open-w,160px)}
+      .sr-mode.sr-mode-top.is-away{transition:width .3s ${io},opacity .2s ease,visibility 0s linear .2s}
+      .sr-mode-top .sr-mode-btn{width:auto;justify-content:flex-end;padding-right:12px;transition:opacity .4s ${io}}
+      .sr-mode-top .sr-mode-btn::before{display:none}
+      .sr-mode-top .sr-mode-btn svg{transition:transform .5s ${io}}
+      .sr-mode.sr-mode-top .sr-mode-btn[aria-pressed="false"]{color:#f0e8dd}
+      .sr-mode.sr-mode-top .sr-mode-btn[aria-pressed="true"]{transform:none}
+      .sr-mode-top .sr-mode-btn[aria-pressed="true"] svg{transform:rotate(-60deg) scale(.6)}
+      .sr-mode-label{display:flex;align-items:center;position:absolute;left:0;top:0;bottom:0;right:42px;overflow:hidden;padding-left:18px;color:#f0e8dd;font-size:13px;line-height:1;font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s ${io}}
+      .sr-mode-top.is-open .sr-mode-label{opacity:1;transition:opacity .5s ${io} .4s}
+    }
     @media (max-width:349px){.sr-mode-nav{display:none}}
     .sr-mode-btn:focus-visible,.sr-index-link:focus-visible{outline:2px solid #b58c67;outline-offset:3px}
     .sr-map>.w-embed{position:absolute;inset:0}
@@ -11176,7 +11192,7 @@ initPopupHoverReveal({
     const tip = main.querySelector(".sr-mode-tip");
     let tipReady = false, used = false, on = null, over = null;
     const words = tip && { day: tip.textContent.trim(), night: tip.dataset.nightText || tip.textContent.trim() };
-    const parts = {};
+    const parts = {}, label = document.createElement("span");
     // optical centring: put the middle of the capitals on the middle of the bubble
     const centreWord = () => {
       const c = document.createElement("canvas").getContext("2d");
@@ -11197,7 +11213,7 @@ initPopupHoverReveal({
       tip.classList.toggle("is-nav", sw !== top); // on the plain page colour, so a deeper brown glass
       tip.style.left = "auto";
       if (below) {
-        const edge = Math.max(16, W - r.right - 24);
+        const edge = Math.max(16, W - r.right); // same right edge as the switch
         tip.style.right = edge + "px";
         tip.style.top = Math.round(r.bottom + 12) + "px";
       } else {
@@ -11206,8 +11222,27 @@ initPopupHoverReveal({
       }
       centreWord();
     };
+    // Phones have no room for a separate hint: the switch itself opens to show the
+    // words for a few seconds. Once when the page opens, once more if the visitor
+    // comes back to the top without having tried it, never after the first switch.
+    const touch = window.matchMedia("(hover: none)").matches;
+    let shows = 0, foldT = 0;
+    const phoneHint = () => {
+      clearTimeout(foldT);
+      const show = tipReady && !used && !on && shows < 2;
+      if (show) {
+        shows++;
+        label.textContent = words[html.classList.contains("sr-night") ? "night" : "day"];
+        const m = document.createRange();
+        m.selectNodeContents(label);
+        top.style.setProperty("--open-w", Math.ceil(m.getBoundingClientRect().width) + 18 + 46 + "px");
+        foldT = setTimeout(() => top.classList.remove("is-open"), 4200);
+      }
+      top.classList.toggle("is-open", show);
+    };
     const hint = () => {
       if (!tip) return;
+      if (innerWidth < 768) return phoneHint();
       const show = !!over || (tipReady && !used && !on);
       if (show && !tip.classList.contains("is-on")) {
         parts.word.textContent = words[html.classList.contains("sr-night") ? "night" : "day"];
@@ -11215,8 +11250,14 @@ initPopupHoverReveal({
         void tip.offsetWidth; // start from the hidden pose at the new place
       }
       tip.classList.toggle("is-on", show);
+      // tablets: no mouse to take it away, so it leaves by itself
+      clearTimeout(foldT);
+      if (show && touch) foldT = setTimeout(() => { used = true; hint(); }, 5000);
     };
     if (tip) {
+      top.appendChild(label);
+      label.className = "sr-mode-label";
+      label.setAttribute("aria-hidden", "true");
       tip.style.fontFamily = top.style.fontFamily;
       tip.setAttribute("aria-hidden", "true");
       tip.innerHTML = '<span class="sr-tip-card"><span class="sr-tip-word"></span></span>';
@@ -11255,15 +11296,22 @@ initPopupHoverReveal({
     const place = () => {
       const burger = document.querySelector(".class-nav-burger");
       const wrap = burger && (burger.querySelector(".hamburger-1-wrap") || burger);
-      if (wrap) {
-        const r = wrap.getBoundingClientRect();
-        if (r.width && r.top > -1 && r.top < 200) {
-          top.style.top = Math.round(r.top + r.height / 2 - top.offsetHeight / 2) + "px";
-          top.style.left = "auto";
-          const right = Math.round(document.documentElement.clientWidth - r.left + (innerWidth < 768 ? 14 : 28));
-          top.style.right = right + "px";
-          if (tip && tip.classList.contains("is-on") && !over) putTip(top);
+      if (innerWidth < 768) {
+        // phones: bottom right corner, all in CSS
+        top.style.top = top.style.left = top.style.right = "";
+      } else if (wrap && wrap.offsetWidth) {
+        // Resting place from the layout, not from where the burger is on screen: the nav
+        // slides (and iOS bounces) while this runs, which used to leave the switch too low.
+        let x = 0, y = 0;
+        for (let n = wrap; n; n = n.offsetParent) {
+          x += n.offsetLeft;
+          y += n.offsetTop;
+          if (getComputedStyle(n).position === "fixed") break;
         }
+        top.style.top = Math.round(y + wrap.offsetHeight / 2 - top.offsetHeight / 2) + "px";
+        top.style.left = "auto";
+        top.style.right = Math.round(document.documentElement.clientWidth - x + 28) + "px";
+        if (tip && tip.classList.contains("is-on") && !over) putTip(top);
       }
       const pill = document.querySelector('[data-enq-action="open"]');
       const mask = pill && pill.closest("[data-enq-trigger-mask]");
