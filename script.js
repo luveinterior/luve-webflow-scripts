@@ -11573,8 +11573,9 @@ initPopupHoverReveal({
     if (window.lenis) window.lenis.scrollTo(y, { duration: 0.9, force: true });
     else window.scrollTo({ top: y, behavior: "smooth" });
   };
-  list.addEventListener("click", (e) => {
-    if (!m) return;
+  // on window, capture phase: has to run before the page transition (section 00) takes the click
+  window.addEventListener("click", (e) => {
+    if (!m || !e.target.closest || !list.contains(e.target)) return;
     const i = items.indexOf(e.target.closest(".fp-item"));
     if (i < 0 || i === cur) return;
     e.preventDefault();
