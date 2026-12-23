@@ -11459,7 +11459,7 @@ initPopupHoverReveal({
   st.id = "luve-staging-links";
   st.textContent =
     ".footer-nav-link.is-showroom-link{position:relative!important;visibility:visible!important}" +
-    ".side-link.is-showroom-link{display:block!important}";
+    ".side-link.is-showroom-link{display:flex!important}";
   document.head.appendChild(st);
 })();
 
@@ -11488,7 +11488,7 @@ initPopupHoverReveal({
     st.id = "luve-fp-rows";
     st.textContent = `
     ${W} .fp-content-col{flex:none;align-self:stretch;width:100%;padding:0;height:calc(var(--h) + var(--run))}
-    ${W} .fp-row{align-items:stretch}
+    ${W} .fp-row{flex-direction:column;align-items:stretch}
     ${W} .fp-label-col{justify-content:center}
     ${W} .fp-list{display:block;position:sticky;top:var(--top);height:var(--h);overflow:hidden}
     ${W} .fp-item{display:block;position:absolute;left:0;top:0;width:100%;height:var(--open);margin:0;overflow:hidden;transform:translate3d(0,var(--y),0);transition:transform ${T};box-shadow:0 calc(var(--gap) * -1) 0 var(--bg);will-change:transform}
