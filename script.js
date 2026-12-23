@@ -10976,14 +10976,18 @@ initPopupHoverReveal({
 //     顏色喺 Designer → Variables → Showroom（Base mode = Day、Night mode = Night）改
 //     夜晚相：同一個 .sr-photo 入面加多張圖，class 用 .sr-photo-img.is-night
 //     冇夜晚相嘅空間：張相保持原狀，唔會調暗
-//   - 空間列表：hover 轉右邊嘅相；click 用 ease in out 捲落去對應空間
+//   - Day / Night 掣（同 Moodboard Automation 嗰粒一樣：液態滑動、hover 另一邊會填滿色）：
+//       頁頂：Designer 入面粒 .sr-mode，放左上角，同大 logo / burger 對齊，一 scroll 一齊淡出
+//       落咗去：script 複製一粒淨係得 icon 嘅，喺 GET IN TOUCH 左邊，同兩粒掣一齊升上嚟
+//       手機頂部位置唔夠兩個 icon，淨係出一粒圓掣（日頭見到月亮、夜晚見到太陽）
+//   - 空間列表：hover 變色同 Profile 嘅 Services 一樣；click 用 ease in out 捲落去對應空間
 //   - 相片：入場由下揭開；hover 慢慢放大
 //   - GET IN TOUCH（data-sr-enquire）：打開 enquiry panel
 // =====================================================
 (function initShowroom() {
   const main = document.querySelector(".sr-main");
-  if (!main) return;
   const html = document.documentElement;
+  if (!main) return html.classList.remove("sr-night");
   document.body.classList.add("body-showroom");
   const BG = "--_showroom---room-background";
   const INK = "--_showroom---room-text";
@@ -11007,21 +11011,47 @@ initPopupHoverReveal({
     .sr-hero-img.is-night,.sr-photo-img.is-night{opacity:0;transition:opacity .9s ${io},scale 1.4s ${out}}
     html.sr-night .sr-hero-img.is-night,html.sr-night .sr-photo-img.is-night{opacity:1}
     .sr-photo-img{scale:1;transition:scale 1.4s ${out}}
-    @media (hover:hover){.sr-photo:hover .sr-photo-img,.sr-visit-photo:hover .sr-photo-img{scale:1.045}}
+    @media (hover:hover){.sr-photo:hover .sr-photo-img{scale:1.045}}
     :is(.sr-hero-title,.sr-room-title,.sr-visit-title)>div{padding-block:.2em!important;margin-block:-.2em!important}
-    .sr-index-link{opacity:1;transition:opacity .4s ease}
-    @media (hover:hover){.sr-index-link:not(.is-on){opacity:.62}}
     .sr-index-img{opacity:0;transition:opacity .7s ${io}}
     .sr-index-img.is-on{opacity:1}
     .sr-room-photos{scroll-snap-type:x mandatory;scroll-padding-inline:1.25rem;scrollbar-width:none}
     .sr-photo{scroll-snap-align:start}
-    .sr-mode{transition:opacity .4s ease,visibility .4s ease}
-    .sr-mode.is-away{opacity:0;visibility:hidden}
-    .sr-mode-thumb{transition:transform .45s ${io}}
-    html.sr-night .sr-mode-thumb{transform:translateX(100%)}
-    .sr-mode-btn{gap:8px;transition:color .45s ${io}}
+    html{--sw-bg:rgba(240,232,221,.92);--sw-edge:rgba(255,255,255,.55);--sw-ink:rgba(121,94,73,.78);--sw-on:#795e49;--sw-on-ink:#f0e8dd}
+    html.sr-night{--sw-bg:rgba(44,36,30,.62);--sw-edge:rgba(255,240,225,.16);--sw-ink:rgba(240,232,221,.78);--sw-on:#f0e8dd;--sw-on-ink:#795e49}
+    .sr-mode{isolation:isolate;gap:0;background:var(--sw-bg);-webkit-backdrop-filter:saturate(1.8) blur(24px);backdrop-filter:saturate(1.8) blur(24px);box-shadow:inset 0 0 0 1px var(--sw-edge),0 1px 2px rgba(0,0,0,.05),0 1px 1px rgba(0,0,0,.03);transition:background-color .9s ${io},box-shadow .9s ${io}}
+    .sr-mode-top{opacity:1;visibility:visible;transition:background-color .9s ${io},box-shadow .9s ${io},opacity .3s ease .3s,visibility 0s linear .3s}
+    .sr-mode-top.is-away{opacity:0;visibility:hidden;transition:background-color .9s ${io},box-shadow .9s ${io},opacity .3s ease,visibility 0s linear .3s}
+    .sr-mode .sr-mode-thumb{inset:4px;width:auto;height:auto;background:none;border-radius:0;transform:none;pointer-events:none;z-index:-1;filter:url(#luve-sr-goo) drop-shadow(0 1px 1.5px rgba(0,0,0,.16)) drop-shadow(0 4px 10px rgba(0,0,0,.12))}
+    .sr-mode-thumb i{position:absolute;inset:0 auto 0 0;width:50%;border-radius:999px;background:var(--sw-on);transform:none}
+    .sr-mode-thumb i:first-child{transition:transform .3s ${io},background-color .9s ${io}}
+    .sr-mode-thumb i:last-child{transition:transform .4s ${io} .16s,background-color .9s ${io}}
+    html.sr-night .sr-mode-thumb i{transform:translateX(100%)}
+    .sr-mode .sr-mode-btn{gap:7px;border-radius:999px;color:var(--sw-ink);cursor:pointer!important;transition:color .3s ${io} .1s}
     .sr-mode-btn svg{width:16px;height:16px;flex:none}
-    .sr-mode-btn[aria-pressed="true"]{color:#f0e8dd}
+    .sr-mode-btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:999px;background:var(--sw-on);opacity:0;transform:scale(.92);transition:opacity .28s ${out},transform .4s ${out},background-color .9s ${io}}
+    .sr-mode .sr-mode-btn[aria-pressed="true"]{color:var(--sw-on-ink)}
+    .sr-mode-btn[aria-pressed="true"]::before{transition:opacity .15s}
+    @media (hover:hover){.sr-mode .sr-mode-btn[aria-pressed="false"]:hover{color:var(--sw-on-ink)}.sr-mode-btn[aria-pressed="false"]:hover::before{opacity:1;transform:none}}
+    .sr-mode-nav{position:fixed;z-index:9998;pointer-events:none;clip-path:inset(-12px -24px -2px -24px)}
+    .sr-mode-nav .sr-mode{position:relative;inset:auto;padding:3px;height:100%;box-sizing:border-box;translate:0 calc(100% + 10px);transition:background-color .9s ${io},box-shadow .9s ${io},translate .55s cubic-bezier(.645,.045,.355,1)}
+    .sr-mode-nav.is-on{pointer-events:auto}
+    .sr-mode-nav.is-on .sr-mode{translate:0 0;transition:background-color .9s ${io},box-shadow .9s ${io},translate .75s cubic-bezier(.215,.61,.355,1) .22s}
+    .sr-mode-nav .sr-mode-thumb{inset:3px}
+    .sr-mode-nav .sr-mode-btn{width:38px;height:100%}
+    .sr-mode-nav .sr-mode-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    @media (max-width:767px){
+      .sr-mode-top .sr-mode-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+      .sr-mode-top.is-away{transition-duration:.9s,.9s,.2s,0s}
+      .sr-mode-nav .sr-mode{padding:0;aspect-ratio:1;translate:0 calc(100% + 10px);transition:translate .38s cubic-bezier(.55,.055,.675,.19)}
+      .sr-mode-nav.is-on .sr-mode{transition:background-color .9s ${io},box-shadow .9s ${io},translate .6s cubic-bezier(.215,.61,.355,1) .22s}
+      .sr-mode-nav .sr-mode-thumb{display:none}
+      .sr-mode-nav .sr-mode-btn{position:absolute;inset:0;width:auto;height:auto;transition:opacity .4s ${io},transform .5s ${io},color .4s ${io}}
+      .sr-mode-nav .sr-mode-btn[aria-pressed="true"]{opacity:0;transform:rotate(-60deg) scale(.6);pointer-events:none}
+    }
+    @media (max-width:389px){html body.body-showroom [data-enq-action=open].enq-trigger,html body.body-showroom .floating-burger-btn.floating-burger-btn{padding-inline:11px!important}}
+    @media (max-width:349px){.sr-mode-nav{display:none}}
+    @media (min-width:992px){body.side-menu-open .sr-mode-nav{pointer-events:none}}
     .sr-mode-btn:focus-visible,.sr-index-link:focus-visible{outline:2px solid #b58c67;outline-offset:3px}
     .sr-map>.w-embed{position:absolute;inset:0}
     .sr-map-frame{display:block;width:100%;height:100%;border:0;pointer-events:none;filter:grayscale(.45) sepia(.2) contrast(.95) brightness(1.04)}
@@ -11040,8 +11070,9 @@ initPopupHoverReveal({
     html.sr-night .nav-mini-logo{--mini-c:#f0e8dd!important}
     .body-showroom .footer-section{background-color:var(${BG});color:var(${INK})}
     html.sr-night .footer-section :is(.eyebrow,.footer-info-text,.footer-info-span,.footer-acknowledgement,.footer-bottom-text,.footer-bottom-value,.footer-bottom-state,.social-image,.loader-logo){color:var(${INK})!important}
-    html.sr-night .footer-section a:not(:hover),html.sr-night .sr-address:not(:hover){color:var(${INK})!important}
-    @media (prefers-reduced-motion:reduce){html,.sr-hero-img.is-night,.sr-photo-img,.sr-index-img,.sr-mode-thumb,.sr-mode-btn{transition:none!important}}
+    html.sr-night .footer-section a:not(:hover){color:var(${INK})!important}
+    .sr-visit :is(.cover-about-title,.eyebrow,.footer-info-text,.link-text:not(:hover)){color:var(${INK})!important}
+    @media (prefers-reduced-motion:reduce){html,.sr-hero-img.is-night,.sr-photo-img,.sr-index-img,.sr-mode,.sr-mode *,.sr-mode-btn::before{transition:none!important}}
   `;
   document.head.appendChild(st);
 
@@ -11050,40 +11081,103 @@ initPopupHoverReveal({
     day: '<circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.2 1.2M11.8 11.8 13 13M3 13l1.2-1.2M11.8 4.2 13 3"/>',
     night: '<path d="M13.5 9.6A6 6 0 0 1 6.4 2.5a6 6 0 1 0 7.1 7.1z"/>',
   };
-  const btns = [...main.querySelectorAll("[data-sr-mode]")];
-  const setMode = (mode) => {
-    html.classList.toggle("sr-night", mode === "night");
-    btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.srMode === mode)));
-  };
-  btns.forEach((b) => {
-    b.insertAdjacentHTML(
-      "afterbegin",
-      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        ICON[b.dataset.srMode] + "</svg>"
+  const top = main.querySelector(".sr-mode");
+  if (top) {
+    // two blobs joined by a goo filter, so the filled half stretches across like a drop
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="luve-sr-goo" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b"/><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 24 -10" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></svg>'
     );
-    const pick = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setMode(b.dataset.srMode);
-    };
-    b.addEventListener("click", pick);
-    b.addEventListener("keydown", (e) => e.key === " " && pick(e));
-  });
-  setMode("day");
+    const thumb = top.querySelector(".sr-mode-thumb");
+    if (thumb) thumb.innerHTML = "<i></i><i></i>";
+    top.querySelectorAll("[data-sr-mode]").forEach((b) => {
+      const word = b.textContent.trim();
+      b.innerHTML =
+        '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        ICON[b.dataset.srMode] + '</svg><span class="sr-mode-word">' + word + "</span>";
+      b.dataset.cursorHide = "true"; // the hand is enough; the brown dot would cover the icon
+    });
+    const nav = document.createElement("div");
+    nav.className = "sr-mode-nav";
+    nav.appendChild(top.cloneNode(true));
+    document.body.appendChild(nav);
+    top.classList.add("sr-mode-top");
+    // out of <main>, so nothing on the page can sit above it or move it
+    document.body.appendChild(top);
 
-  // The switch steps aside once the footer is on screen
-  const bar = main.querySelector(".sr-mode");
-  const foot = document.querySelector(".footer-section");
-  if (bar && foot && "IntersectionObserver" in window)
-    new IntersectionObserver((es) =>
-      es.forEach((e) => bar.classList.toggle("is-away", e.isIntersecting))
-    ).observe(foot);
+    const btns = [top, nav].flatMap((n) => [...n.querySelectorAll("[data-sr-mode]")]);
+    const setMode = (mode) => {
+      html.classList.toggle("sr-night", mode === "night");
+      btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.srMode === mode)));
+    };
+    btns.forEach((b) => {
+      const pick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setMode(b.dataset.srMode);
+      };
+      b.addEventListener("click", pick);
+      b.addEventListener("keydown", (e) => e.key === " " && pick(e));
+    });
+    setMode("day");
+
+    // Top one: centred on the burger, as far from the left edge as the burger is
+    // from the right. Nav one: left of GET IN TOUCH, exactly as tall as it.
+    const place = () => {
+      const burger = document.querySelector(".class-nav-burger");
+      const wrap = burger && (burger.querySelector(".hamburger-1-wrap") || burger);
+      if (wrap) {
+        const r = wrap.getBoundingClientRect();
+        if (r.width && r.top > -1 && r.top < 200) {
+          top.style.top = Math.round(r.top + r.height / 2 - top.offsetHeight / 2) + "px";
+          top.style.left = Math.max(16, Math.round(document.documentElement.clientWidth - r.right)) + "px";
+        }
+      }
+      const pill = document.querySelector('[data-enq-action="open"]');
+      const mask = pill && pill.closest("[data-enq-trigger-mask]");
+      if (mask && pill.offsetWidth) {
+        nav.style.top = mask.offsetTop + "px";
+        nav.style.height = pill.offsetHeight + "px";
+        nav.style.right =
+          Math.round(document.documentElement.clientWidth - pill.getBoundingClientRect().left + (innerWidth < 768 ? 8 : 10)) + "px";
+      }
+    };
+    let on = null;
+    const swap = (scrolled) => {
+      if (scrolled === on) return;
+      on = scrolled;
+      place();
+      top.classList.toggle("is-away", on);
+      nav.classList.toggle("is-on", on);
+      top.toggleAttribute("inert", on);
+      nav.toggleAttribute("inert", !on);
+    };
+    // the same signal that moves the logo, burger, GET IN TOUCH and MENU
+    window.addEventListener("luve:floating-menu-visibility", (e) => {
+      if (e.detail && typeof e.detail.visible === "boolean") swap(e.detail.visible);
+    });
+    const now = () => swap(window.scrollY > window.__luveNavThreshold());
+    window.addEventListener("scroll", () => on === null && now(), { passive: true });
+    window.addEventListener("resize", place);
+    window.addEventListener("load", () => setTimeout(place, 60));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    now();
+    setTimeout(place, 600);
+  }
 
   // ── Room list ──
   const links = [...main.querySelectorAll(".sr-index-link")];
   const pics = [...main.querySelectorAll(".sr-index-img")];
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  let ready = false;
   const show = (i) => {
     links.forEach((l, n) => l.classList.toggle("is-on", n === i));
+    // same fade as the Services list on Profile (section 35)
+    if (canHover && window.gsap) {
+      const t = { duration: ready ? 0.35 : 0, ease: "power2.out", overwrite: "auto" };
+      gsap.to(links.filter((l, n) => n !== i), { opacity: 0.18, ...t });
+      gsap.to(links[i], { opacity: 1, ...t });
+    }
     pics.forEach((p, n) => p.classList.toggle("is-on", n === i));
   };
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -11107,6 +11201,7 @@ initPopupHoverReveal({
     });
   });
   show(0);
+  ready = true;
 
   // ── GET IN TOUCH ──
   main.querySelectorAll("[data-sr-enquire]").forEach((a) =>
@@ -11125,8 +11220,8 @@ initPopupHoverReveal({
     ease: "none",
     scrollTrigger: { trigger: ".sr-hero", start: "top top", end: "bottom top", scrub: true },
   });
-  gsap.utils.toArray(".sr-room-photos, .sr-visit-photo").forEach((row) => {
-    const items = row.matches(".sr-visit-photo") ? [row] : [...row.querySelectorAll(".sr-photo")];
+  gsap.utils.toArray(".sr-room-photos").forEach((row) => {
+    const items = [...row.querySelectorAll(".sr-photo")];
     gsap.fromTo(
       items,
       { clipPath: "inset(100% 0% 0% 0%)" },
