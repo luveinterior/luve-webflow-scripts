@@ -11102,6 +11102,11 @@ initPopupHoverReveal({
       html.sr-night body .anchor-scroll .anchor-arrow{color:#795e49!important}
       html.sr-night body .anchor-scroll:active .anchor-arrow{color:#f0e8dd!important}
     }
+    /* 平板：同頂部色帶、細 logo 一齊收，唔會留低 */
+    @media (max-width:991px),(hover:none){
+      .sr-mode-nav{opacity:0;transition:opacity .2s ease}
+      .sr-mode-nav.is-on{opacity:1;transition:opacity .4s ease .22s}
+    }
     .sr-mode .sr-mode-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     @media (max-width:767px){
       .sr-mode-nav{display:none}
