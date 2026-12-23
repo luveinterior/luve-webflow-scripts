@@ -11588,7 +11588,7 @@ initPopupHoverReveal({
   const cards = items.map((i) => i.querySelector(".fp-card"));
   const names = items.map((i) => i.querySelector(".testimonials-project-name"));
   const caps = items.map((i) => i.querySelector(".fp-static-content"));
-  let cur = 0, m = null, wasW = 0, refreshT = 0;
+  let cur = 0, m = null, wasW = 0;
   cards.forEach((c) => {
     if (!c.querySelector(".fp-row-ico"))
       c.insertAdjacentHTML("beforeend", '<svg class="fp-row-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>');
@@ -11640,8 +11640,8 @@ initPopupHoverReveal({
       if (window.lenis) window.lenis.scrollTo(window.scrollY + by, { duration: DUR, easing: ease, force: true });
       else window.scrollTo({ top: window.scrollY + by, behavior: "smooth" });
     }
-    clearTimeout(refreshT);
-    refreshT = setTimeout(() => window.ScrollTrigger && ScrollTrigger.refresh(), DUR * 1000 + 80);
+    // no ScrollTrigger.refresh() here: the page only grows or shrinks by a line or two of
+    // caption, and a refresh jumps to the top for a moment, which flips the phone nav
   };
   // on window, capture phase: has to run before the page transition (section 00) takes the click
   window.addEventListener("click", (e) => {
@@ -11688,7 +11688,7 @@ initPopupHoverReveal({
   const arm = '<path d="M12 12V2.5M12 6.2 9.6 4.2M12 6.2l2.4-2"/>';
   const arms = [0, 60, 120, 180, 240, 300].map((d) => '<g transform="rotate(' + d + ' 12 12)">' + arm + "</g>").join("");
   const crystal =
-    '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><g stroke="rgba(150,118,90,.5)" stroke-width="2.6">' + arms + '</g><g stroke="#fff" stroke-width="1.3">' + arms + "</g></svg>";
+    '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><g stroke="rgba(150,118,90,.42)" stroke-width="2.3">' + arms + '</g><g stroke="#fff" stroke-width="1.15">' + arms + "</g></svg>";
   const box = document.createElement("div");
   box.id = "luve-snow";
   box.setAttribute("aria-hidden", "true");
@@ -11708,7 +11708,7 @@ initPopupHoverReveal({
   </style>`;
   for (let n = 0; n < N; n++) {
     const star = n % 5 === 0;
-    const size = star ? R(11, phone ? 15 : 18) : R(4, phone ? 8 : 9);
+    const size = star ? R(14, phone ? 19 : 22) : R(4, phone ? 8 : 9);
     const fall = star ? R(15, 24) : R(26, 15) - size * 0.5;
     html +=
       '<i class="' + (star ? "star" : "dot") + '" style="left:' + ((n + Math.random()) / N * 100).toFixed(2) + "%;width:" + size.toFixed(1) + "px;height:" + size.toFixed(1) +
