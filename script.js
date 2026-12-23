@@ -5819,7 +5819,8 @@ document.addEventListener("DOMContentLoaded", function () {
   resizeObserver.observe(document.body);
 
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    if (anchor.closest(".sr-main")) return; // Showroom 頁自己處理（Section 51）
+    // Showroom 頁呢幾種自己處理（Section 51）；其他 "#" 連結（例如評語嘅 prev / next）照舊擋住彈返頁頂
+    if (anchor.matches(".sr-index-link, [data-sr-enquire], [data-sr-mode]")) return;
     anchor.addEventListener("click", function (e) {
       e.preventDefault();
       // href="#" (e.g. Contact page links handled by other scripts) is not a scroll target
@@ -7258,6 +7259,10 @@ initPopupHoverReveal({
   var prevBtn = document.querySelector(".review-prev");
   var nextBtn = document.querySelector(".review-next");
   if (!slideEls.length) return;
+  // 兩個箭嘴係 href="#" 連結：由一開始就擋住，唔會彈返頁頂或者重新載入
+  [prevBtn, nextBtn].forEach(function (b) {
+    if (b) b.addEventListener("click", function (e) { e.preventDefault(); });
+  });
 
   var AUTO_SEC = 6; // autoplay 每段秒數（= bymonolog Fe）
   var FAST = 0.5; // 離場快速度
@@ -8290,6 +8295,7 @@ initPopupHoverReveal({
       .nav-mini-logo{position:fixed;z-index:9998;top:22px;left:72px;display:block;overflow:hidden;pointer-events:none;padding-bottom:2px}
       .nav-mini-logo a{display:block;height:var(--mini-h,43px);color:var(--mini-c,#795e49);text-decoration:none;cursor:pointer;transition:color .45s ease,opacity .35s ease}
       .nav-mini-logo svg{display:block;height:100%;width:auto}
+      .nav-mini-logo:not(.is-on) a{pointer-events:none!important;cursor:default}
       @media (hover:hover){.nav-mini-logo a:hover{opacity:.7}}
       .nav-mini-logo a:focus-visible{outline:1px solid currentColor;outline-offset:4px}
       body.side-menu-open .nav-mini-logo{visibility:hidden}
@@ -8383,9 +8389,9 @@ initPopupHoverReveal({
       wrap.style.top = Math.round(pillTop - h * 0.121) + "px";
       wrap.style.left = Math.max(16, Math.round(innerWidth - r.right)) + "px";
       wrap.style.setProperty("--mini-h", Math.round(h) + "px");
-      // solid page colour down to just below the pills, then a soft fade out
-      fade.style.setProperty("--fade-solid", Math.round(pillTop + h + 6) + "px");
-      fade.style.setProperty("--fade-h", Math.round(pillTop + h + 34) + "px");
+      // solid page colour with the same room under the pills as above them, then a soft fade out
+      fade.style.setProperty("--fade-solid", Math.round(pillTop * 2 + h) + "px");
+      fade.style.setProperty("--fade-h", Math.round(pillTop * 2 + h + 28) + "px");
     };
 
     // ---- What is really behind the wordmark? ----
@@ -10977,7 +10983,7 @@ initPopupHoverReveal({
 //     夜晚相：同一個 .sr-photo 入面加多張圖，class 用 .sr-photo-img.is-night
 //     冇夜晚相嘅空間：張相保持原狀，唔會調暗
 //   - Day / Night 掣（同 Moodboard Automation 嗰粒一樣：液態滑動、hover 另一邊會填滿色）：
-//       頁頂：Designer 入面粒 .sr-mode，放左上角，同大 logo / burger 對齊，一 scroll 一齊淡出
+//       頁頂：Designer 入面粒 .sr-mode，放 burger 左邊，同 burger 置中並排，一 scroll 一齊淡出
 //       落咗去：script 複製一粒淨係得 icon 嘅，喺 GET IN TOUCH 左邊，同兩粒掣一齊升上嚟
 //       手機頂部位置唔夠兩個 icon，淨係出一粒圓掣（日頭見到月亮、夜晚見到太陽）
 //   - 空間列表：hover 變色同 Profile 嘅 Services 一樣；click 用 ease in out 捲落去對應空間
@@ -11012,48 +11018,48 @@ initPopupHoverReveal({
     html.sr-night .sr-hero-img.is-night,html.sr-night .sr-photo-img.is-night{opacity:1}
     .sr-photo-img{scale:1;transition:scale 1.4s ${out}}
     @media (hover:hover){.sr-photo:hover .sr-photo-img{scale:1.045}}
-    :is(.sr-hero-title,.sr-room-title,.sr-visit-title)>div{padding-block:.2em!important;margin-block:-.2em!important}
+    :is(.sr-hero-title,.sr-room-title)>div{padding-block:.2em!important;margin-block:-.2em!important}
     .sr-index-link,.sr-index-link:hover{color:var(${INK})!important}
     .sr-index-img{opacity:0;transition:opacity .7s ${io}}
     .sr-index-img.is-on{opacity:1}
-    .sr-room-photos{scroll-snap-type:x mandatory;scroll-padding-inline:1.25rem;scrollbar-width:none}
+    .sr-room-photos{scroll-snap-type:x mandatory;scroll-padding-inline:7vw;scrollbar-width:none}
+    @media (max-width:479px){.sr-room-photos{scroll-padding-inline:5vw}}
     .sr-photo{scroll-snap-align:start}
-    html{--sw-bg:rgba(240,232,221,.92);--sw-edge:rgba(255,255,255,.55);--sw-ink:rgba(121,94,73,.78);--sw-on:#795e49;--sw-on-ink:#f0e8dd}
-    html.sr-night{--sw-bg:rgba(44,36,30,.62);--sw-edge:rgba(255,240,225,.16);--sw-ink:rgba(240,232,221,.78);--sw-on:#f0e8dd;--sw-on-ink:#795e49}
-    .sr-mode{isolation:isolate;gap:0;background:var(--sw-bg);-webkit-backdrop-filter:saturate(1.8) blur(24px);backdrop-filter:saturate(1.8) blur(24px);box-shadow:inset 0 0 0 1px var(--sw-edge),0 1px 2px rgba(0,0,0,.05),0 1px 1px rgba(0,0,0,.03);transition:background-color .9s ${io},box-shadow .9s ${io}}
+    html{--sw-bg:#f0e8dd;--sw-edge:#b58c67;--sw-ink:#795e49;--sw-on:#795e49;--sw-on-ink:#f0e8dd}
+    html.sr-night{--sw-bg:rgba(44,36,30,.62);--sw-edge:rgba(240,232,221,.38);--sw-ink:rgba(240,232,221,.82);--sw-on:#f0e8dd;--sw-on-ink:#795e49}
+    .sr-mode{isolation:isolate;gap:0;box-sizing:border-box;height:34px;padding:2px;background:var(--sw-bg);-webkit-backdrop-filter:saturate(1.8) blur(24px);backdrop-filter:saturate(1.8) blur(24px);box-shadow:inset 0 0 0 1px var(--sw-edge);transition:background-color .9s ${io},box-shadow .9s ${io}}
     .sr-mode-top{opacity:1;visibility:visible;transition:background-color .9s ${io},box-shadow .9s ${io},opacity .3s ease .3s,visibility 0s linear .3s}
     .sr-mode-top.is-away{opacity:0;visibility:hidden;transition:background-color .9s ${io},box-shadow .9s ${io},opacity .3s ease,visibility 0s linear .3s}
-    .sr-mode .sr-mode-thumb{inset:4px;width:auto;height:auto;background:none;border-radius:0;transform:none;pointer-events:none;z-index:-1;filter:url(#luve-sr-goo) drop-shadow(0 1px 1.5px rgba(0,0,0,.16)) drop-shadow(0 4px 10px rgba(0,0,0,.12))}
+    .sr-mode .sr-mode-thumb{inset:2px;width:auto;height:auto;background:none;border-radius:0;transform:none;pointer-events:none;z-index:-1;filter:url(#luve-sr-goo)}
     .sr-mode-thumb i{position:absolute;inset:0 auto 0 0;width:50%;border-radius:999px;background:var(--sw-on);transform:none}
     .sr-mode-thumb i:first-child{transition:transform .3s ${io},background-color .9s ${io}}
     .sr-mode-thumb i:last-child{transition:transform .4s ${io} .16s,background-color .9s ${io}}
     html.sr-night .sr-mode-thumb i{transform:translateX(100%)}
-    .sr-mode .sr-mode-btn{gap:7px;border-radius:999px;color:var(--sw-ink);cursor:pointer!important;transition:color .3s ${io} .1s}
-    .sr-mode-btn svg{width:16px;height:16px;flex:none}
+    .sr-mode .sr-mode-btn{gap:7px;height:100%;border-radius:999px;color:var(--sw-ink);cursor:pointer!important;transition:color .3s ${io} .1s}
+    .sr-mode-btn svg{width:var(--sw-ic,18px);height:var(--sw-ic,18px);flex:none}
     .sr-mode-btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:999px;background:var(--sw-on);opacity:0;transform:scale(.92);transition:opacity .28s ${out},transform .4s ${out},background-color .9s ${io}}
     .sr-mode .sr-mode-btn[aria-pressed="true"]{color:var(--sw-on-ink)}
     .sr-mode-btn[aria-pressed="true"]::before{transition:opacity .15s}
     @media (hover:hover){.sr-mode .sr-mode-btn[aria-pressed="false"]:hover{color:var(--sw-on-ink)}.sr-mode-btn[aria-pressed="false"]:hover::before{opacity:1;transform:none}}
     .sr-mode-nav{position:fixed;z-index:9998;pointer-events:none;clip-path:inset(-12px -24px -2px -24px)}
-    html:not(.sr-night) .sr-mode-nav{--sw-bg:rgba(255,255,255,.55);--sw-edge:rgba(121,94,73,.2)}
-    .sr-mode-nav .sr-mode{position:relative;inset:auto;padding:3px;height:100%;box-sizing:border-box;translate:0 calc(100% + 10px);transition:background-color .9s ${io},box-shadow .9s ${io},translate .55s cubic-bezier(.645,.045,.355,1)}
+    .sr-mode-nav .sr-mode{position:relative;inset:auto;width:100%;height:100%;translate:0 calc(100% + 10px);transition:background-color .9s ${io},box-shadow .9s ${io},translate .55s cubic-bezier(.645,.045,.355,1)}
     .sr-mode-nav.is-on{pointer-events:auto}
     .sr-mode-nav.is-on .sr-mode{translate:0 0;transition:background-color .9s ${io},box-shadow .9s ${io},translate .75s cubic-bezier(.215,.61,.355,1) .22s}
-    .sr-mode-nav .sr-mode-thumb{inset:3px}
-    .sr-mode-nav .sr-mode-btn{width:38px;height:100%}
+    .sr-mode-nav .sr-mode-btn{flex:1 1 50%;width:auto}
     .sr-mode-nav .sr-mode-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     @media (max-width:767px){
-      .sr-mode-top .sr-mode-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+      .sr-mode .sr-mode-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+      .sr-mode-top{width:34px;padding:0}
       .sr-mode-top.is-away{transition-duration:.9s,.9s,.2s,0s}
-      .sr-mode-nav .sr-mode{padding:0;aspect-ratio:1;translate:0 calc(100% + 10px);transition:translate .38s cubic-bezier(.55,.055,.675,.19)}
+      .sr-mode-nav{width:auto!important}
+      .sr-mode-nav .sr-mode{padding:0;width:auto;aspect-ratio:1;translate:0 calc(100% + 10px);transition:translate .38s cubic-bezier(.55,.055,.675,.19)}
       .sr-mode-nav.is-on .sr-mode{transition:background-color .9s ${io},box-shadow .9s ${io},translate .6s cubic-bezier(.215,.61,.355,1) .22s}
-      .sr-mode-nav .sr-mode-thumb{display:none}
-      .sr-mode-nav .sr-mode-btn{position:absolute;inset:0;width:auto;height:auto;transition:opacity .4s ${io},transform .5s ${io},color .4s ${io}}
-      .sr-mode-nav .sr-mode-btn[aria-pressed="true"]{opacity:0;transform:rotate(-60deg) scale(.6);pointer-events:none}
+      .sr-mode .sr-mode-thumb{display:none}
+      .sr-mode .sr-mode-btn{position:absolute;inset:0;width:auto;height:auto;transition:opacity .4s ${io},transform .5s ${io},color .4s ${io}}
+      .sr-mode .sr-mode-btn[aria-pressed="true"]{opacity:0;transform:rotate(-60deg) scale(.6);pointer-events:none}
     }
     @media (max-width:389px){html body.body-showroom [data-enq-action=open].enq-trigger,html body.body-showroom .floating-burger-btn.floating-burger-btn{padding-inline:11px!important}}
     @media (max-width:349px){.sr-mode-nav{display:none}}
-    @media (min-width:992px){body.side-menu-open .sr-mode-nav{pointer-events:none}}
     .sr-mode-btn:focus-visible,.sr-index-link:focus-visible{outline:2px solid #b58c67;outline-offset:3px}
     .sr-map>.w-embed{position:absolute;inset:0}
     .sr-map-frame{display:block;width:100%;height:100%;border:0;pointer-events:none;filter:grayscale(.45) sepia(.2) contrast(.95) brightness(1.04)}
@@ -11124,8 +11130,8 @@ initPopupHoverReveal({
     });
     setMode("day");
 
-    // Top one: centred on the burger, as far from the left edge as the burger is
-    // from the right. Nav one: left of GET IN TOUCH, exactly as tall as it.
+    // Top one: just left of the burger, on the same centre line. Nav one: left of
+    // GET IN TOUCH, as tall as it and as wide as MENU.
     const place = () => {
       const burger = document.querySelector(".class-nav-burger");
       const wrap = burger && (burger.querySelector(".hamburger-1-wrap") || burger);
@@ -11133,7 +11139,8 @@ initPopupHoverReveal({
         const r = wrap.getBoundingClientRect();
         if (r.width && r.top > -1 && r.top < 200) {
           top.style.top = Math.round(r.top + r.height / 2 - top.offsetHeight / 2) + "px";
-          top.style.left = Math.max(16, Math.round(document.documentElement.clientWidth - r.right)) + "px";
+          top.style.left = "auto";
+          top.style.right = Math.round(document.documentElement.clientWidth - r.left + (innerWidth < 768 ? 14 : 28)) + "px";
         }
       }
       const pill = document.querySelector('[data-enq-action="open"]');
@@ -11141,6 +11148,9 @@ initPopupHoverReveal({
       if (mask && pill.offsetWidth) {
         nav.style.top = mask.offsetTop + (pill.offsetParent === mask ? pill.offsetTop : 0) + "px";
         nav.style.height = pill.offsetHeight + "px";
+        const menu = document.querySelector(".floating-burger-btn");
+        nav.style.width = Math.max(pill.offsetHeight * 2, (menu && menu.offsetWidth) || 90) + "px";
+        nav.style.setProperty("--sw-ic", Math.round(pill.offsetHeight * 0.54) + "px");
         nav.style.right =
           Math.round(document.documentElement.clientWidth - pill.getBoundingClientRect().left + (innerWidth < 768 ? 8 : 10)) + "px";
       }
@@ -11192,7 +11202,7 @@ initPopupHoverReveal({
       if (!target) return;
       e.preventDefault();
       e.stopPropagation();
-      const top = target.getBoundingClientRect().top + window.scrollY - (window.innerWidth < 768 ? 88 : 120);
+      const top = target.getBoundingClientRect().top + window.scrollY - (window.innerWidth < 768 ? 104 : 132);
       const dist = Math.abs(top - window.scrollY);
       const duration = Math.min(2.4, Math.max(1.2, 1 + dist / 4000));
       if (still) window.scrollTo(0, top);
