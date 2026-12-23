@@ -11067,47 +11067,39 @@ initPopupHoverReveal({
     .sr-mode-nav.is-on{pointer-events:auto}
     .sr-mode-nav.is-on .sr-mode{translate:0 0;transition:background-color .9s ${io},box-shadow .9s ${io},translate .75s cubic-bezier(.215,.61,.355,1) .22s}
     .sr-mode-nav .sr-mode-btn{flex:1 1 50%;width:auto}
-    /* 提示氣泡：兩個版本，data-tip="plate"（有透視嘅玻璃牌）或 "bubbles"（三粒玻璃泡） */
+    /* 提示氣泡：斜擺嘅玻璃對話框。外形連箭咀由 tipShape() 畫成一塊，用兩倍大細畫再縮一半，斜住都清晰 */
     .sr-mode-tip{pointer-events:none;background:none;padding:0;box-shadow:none;white-space:nowrap;visibility:hidden;transition:visibility 0s linear .6s}
     .sr-mode-tip.is-on{visibility:visible;transition:none}
-    .sr-tip-card,.sr-mode-tip i{background:linear-gradient(118deg,rgba(255,250,243,.42),rgba(240,232,221,.1) 46%,rgba(240,232,221,.24)),rgba(70,49,35,.34);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
-    .sr-tip-card{position:relative;display:block;padding:14px 20px;text-shadow:0 1px 8px rgba(28,15,6,.35)}
-    .sr-mode-tip i{position:absolute;display:block}
-    .sr-mode-tip:not(.is-on) :is(.sr-tip-card,i){animation:none!important}
-
-    /* 牌用兩倍大細畫、再縮一半，斜住擺都清晰；.sr-tip-size 只係佔位 */
-    .sr-tip-size{display:none}
-    [data-tip=plate] .sr-tip-size{display:block;visibility:hidden;padding:15px 20px 13px}
-    [data-tip=plate] .sr-tip-card{position:absolute;right:0;top:50%;font-size:2em;padding:30px 40px 26px;margin-top:calc(-.5em - 28px);border-radius:24px;transform-origin:100% 50%;transform:perspective(420px) rotateY(76deg) scale(.5);opacity:0;-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5);box-shadow:inset 0 0 0 2px rgba(255,248,238,.5),inset 0 2px 0 rgba(255,255,255,.55),-2px 2px 0 rgba(240,232,221,.5),-4px 4px 0 rgba(214,196,174,.42),-6px 6px 0 rgba(181,140,103,.4),-28px 48px 68px -20px rgba(28,15,6,.6);transition:transform .55s ${io},opacity .4s ${io}}
-    [data-tip=plate].is-on .sr-tip-card{transform:perspective(420px) rotateY(24deg) rotateX(5deg) scale(.5);opacity:1;transition:transform 1.1s ${io} .25s,opacity .7s ${io} .25s;animation:luve-sr-plate 3.2s ${io} 1.4s infinite alternate}
-    @keyframes luve-sr-plate{from{transform:perspective(420px) rotateY(24deg) rotateX(5deg) scale(.5)}to{transform:perspective(420px) rotateY(10deg) rotateX(-3deg) scale(.5)}}
-    [data-tip=plate] i:first-of-type{top:50%;left:calc(100% + 3px);width:25px;height:1px;background:rgba(240,232,221,.85);-webkit-backdrop-filter:none;backdrop-filter:none;transform-origin:100% 50%;transform:scaleX(0);transition:transform .35s ${io}}
-    [data-tip=plate].is-on i:first-of-type{transform:none;transition:transform .45s ${io}}
-    [data-tip=plate] i:last-of-type{display:none}
-
-    [data-tip=bubbles] .sr-tip-card,[data-tip=bubbles] i{border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,248,238,.4),inset 0 2px 3px rgba(255,255,255,.5),inset 0 -9px 14px -4px rgba(255,226,190,.34),inset 0 -2px 3px rgba(28,15,6,.14),0 18px 28px -10px rgba(28,15,6,.55);opacity:0;scale:.3;transition:scale .45s ${io},opacity .3s ${io}}
-    [data-tip=bubbles] .sr-tip-card{padding:16px 24px 14px;transform-origin:110% 50%}
-    [data-tip=bubbles] .sr-tip-card::before{content:"";position:absolute;left:16px;top:5px;width:38%;height:9px;border-radius:999px;background:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,0));filter:blur(1.5px)}
-    [data-tip=bubbles] i:first-of-type{top:calc(50% + 1px);left:calc(100% + 6px);width:15px;height:15px}
-    [data-tip=bubbles] i:last-of-type{top:calc(50% - 5px);left:calc(100% + 26px);width:8px;height:8px}
-    [data-tip=bubbles].is-on :is(.sr-tip-card,i){opacity:1;scale:1}
-    [data-tip=bubbles].is-on i:last-of-type{transition:scale .5s ${io},opacity .3s ${io};animation:luve-sr-float 2.1s ${io} infinite alternate}
-    [data-tip=bubbles].is-on i:first-of-type{transition:scale .6s ${io} .16s,opacity .35s ${io} .16s;animation:luve-sr-float 2.6s ${io} .3s infinite alternate}
-    [data-tip=bubbles].is-on .sr-tip-card{transition:scale .85s ${io} .34s,opacity .5s ${io} .34s;animation:luve-sr-float 3.2s ${io} .6s infinite alternate}
-    @keyframes luve-sr-float{to{translate:0 -4px}}
-
-    /* 掣喺上、氣泡喺下（手機、平板、scroll 之後） */
-    [data-tip=plate].is-below .sr-tip-card{top:0;margin-top:0;right:calc(var(--tail,40px) * -1);transform-origin:calc(100% - var(--tail,40px) * 2) 0;transform:perspective(420px) rotateX(-76deg) scale(.5)}
-    [data-tip=plate].is-below.is-on .sr-tip-card{transform:perspective(420px) rotateX(-20deg) rotateY(7deg) scale(.5);animation-name:luve-sr-plate-b}
-    @keyframes luve-sr-plate-b{from{transform:perspective(420px) rotateX(-20deg) rotateY(7deg) scale(.5)}to{transform:perspective(420px) rotateX(-4deg) rotateY(-5deg) scale(.5)}}
-    [data-tip=plate].is-below i:first-of-type{top:-17px;left:auto;right:var(--tail,40px);width:1px;height:15px;transform-origin:50% 0;transform:scaleY(0)}
-    [data-tip=plate].is-below.is-on i:first-of-type{transform:none}
-    [data-tip=bubbles].is-below .sr-tip-card{transform-origin:calc(100% - var(--tail,40px)) -20px}
-    [data-tip=bubbles].is-below i:first-of-type{top:-18px;left:auto;right:calc(var(--tail,40px) - 4px);width:13px;height:13px}
-    [data-tip=bubbles].is-below i:last-of-type{top:-29px;left:auto;right:calc(var(--tail,40px) - 6px);width:7px;height:7px}
+    .sr-tip-size{display:block;visibility:hidden;padding:13px 24px;height:14px}
+    .sr-tip-card{position:absolute;right:0;top:0;width:200%;height:200%;font-size:2em;transform-origin:100% 0;transform:scale(.5)}
+    .sr-tip-tilt{position:absolute;inset:0;transform-origin:100% 50%;transform:perspective(840px) rotateY(70deg);transition:transform .55s ${io}}
+    .is-on .sr-tip-tilt{transform:perspective(840px) rotateY(24deg) rotateX(5deg);transition:transform 1.1s ${io} .1s;animation:luve-sr-tilt 3.6s ${io} 1.2s infinite alternate}
+    @keyframes luve-sr-tilt{from{transform:perspective(840px) rotateY(24deg) rotateX(5deg)}to{transform:perspective(840px) rotateY(11deg) rotateX(-3deg)}}
+    .sr-tip-glass,.sr-tip-edge,.sr-tip-word{position:absolute;opacity:0;transition:opacity .4s ${io}}
+    .is-on :is(.sr-tip-glass,.sr-tip-edge,.sr-tip-word){opacity:1;transition:opacity .8s ${io} .15s}
+    .sr-tip-glass{inset:-80px;overflow:hidden;background:rgba(240,232,221,.04);-webkit-backdrop-filter:blur(5px) saturate(1.1);backdrop-filter:blur(5px) saturate(1.1)}
+    /* 慢慢流過嘅漸變，同 Moodboard Automation 粒 pill 一樣嘅顏色 */
+    .sr-tip-glass::before{content:"";position:absolute;inset:40px;background:linear-gradient(100deg,rgba(233,214,190,0) 0%,rgba(212,181,145,.16) 16%,rgba(233,214,190,.42) 32%,rgba(212,181,145,.06) 50%,rgba(212,181,145,.3) 68%,rgba(169,128,95,.1) 84%,rgba(233,214,190,0) 100%) 0 0/200% 100%;animation:luve-sr-flow 9s linear infinite}
+    @keyframes luve-sr-flow{to{background-position:-200% 0}}
+    .sr-tip-edge{inset:0;width:100%;height:100%;overflow:visible}
+    .sr-tip-word{inset:0;display:flex;align-items:center;justify-content:center;line-height:1;transform:translateY(var(--word-y,3px));text-shadow:0 1px 5px rgba(28,15,6,.38)}
+    .sr-mode-tip:not(.is-on) *,.sr-mode-tip:not(.is-on) .sr-tip-glass::before{animation-play-state:paused}
+    .sr-mode-tip.is-below .sr-tip-tilt{transform-origin:calc(100% - var(--tail,40px) * 2) 0;transform:perspective(840px) rotateX(-70deg)}
+    .sr-mode-tip.is-below.is-on .sr-tip-tilt{transform:perspective(840px) rotateX(-20deg) rotateY(7deg);animation-name:luve-sr-tilt-b}
+    @keyframes luve-sr-tilt-b{from{transform:perspective(840px) rotateX(-20deg) rotateY(7deg)}to{transform:perspective(840px) rotateX(-4deg) rotateY(-5deg)}}
     .sr-mode-tip.is-nav{z-index:9999}
-    .sr-mode-tip.is-nav :is(.sr-tip-card,i){background:linear-gradient(118deg,rgba(255,250,243,.24),rgba(240,232,221,0) 50%,rgba(240,232,221,.12)),rgba(106,80,61,.92)}
-    .sr-statement :is(.u-text-display,.intro-luve){color:var(${INK})!important}
+    .sr-mode-tip.is-nav .sr-tip-glass{background:rgba(106,80,61,.8)}
+    /* hover 粒掣：圍邊有一道光慢慢轉 */
+    @property --luve-ring{syntax:"<angle>";inherits:false;initial-value:0deg}
+    .sr-mode{--ring-a:#f0e8dd;--ring-b:#fffaf3}
+    .sr-mode-nav .sr-mode{--ring-a:#795e49;--ring-b:#b58c67}
+    html.sr-night .sr-mode-nav .sr-mode{--ring-a:#f0e8dd;--ring-b:#fffaf3}
+    .sr-mode::after{content:"";position:absolute;inset:-1px;padding:2px;border-radius:999px;pointer-events:none;opacity:0;background:conic-gradient(from var(--luve-ring),transparent 0deg,var(--ring-a) 70deg,var(--ring-b) 100deg,transparent 150deg,transparent 180deg,var(--ring-a) 250deg,var(--ring-b) 280deg,transparent 330deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:luve-sr-ring 5.5s cubic-bezier(.45,.05,.55,.95) infinite paused;transition:opacity .8s ${io}}
+    @keyframes luve-sr-ring{to{--luve-ring:360deg}}
+    @media (hover:hover){.sr-mode:hover::after{opacity:1;animation-play-state:running}}
+    /* 品牌句子 + 大相（同 Home 段片一樣，scroll 到放滿先行落去） */
+    .sr-reel{overflow:hidden}
+    .sr-reel-media{overflow:hidden;will-change:transform}
     .body-showroom .anchor-scroll .anchor-arrow{color:var(${INK})}
     @media (max-width:767px){
       html body.body-showroom .anchor-scroll{transition:background-color .9s ${io}}
@@ -11151,7 +11143,7 @@ initPopupHoverReveal({
     html.sr-night .footer-section :is(.eyebrow,.footer-info-text,.footer-info-span,.footer-acknowledgement,.footer-bottom-text,.footer-bottom-value,.footer-bottom-state,.social-image,.loader-logo){color:var(${INK})!important}
     html.sr-night .footer-section a:not(:hover){color:var(${INK})!important}
     .sr-visit :is(.cover-about-title,.eyebrow,.footer-info-text,.link-text:not(:hover)){color:var(${INK})!important}
-    @media (prefers-reduced-motion:reduce){html,.sr-hero-img.is-night,.sr-photo-img,.sr-index-img,.sr-mode,.sr-mode *,.sr-mode-btn::before,.sr-mode-tip,.sr-mode-tip *{transition:none!important;animation:none!important}}
+    @media (prefers-reduced-motion:reduce){html,.sr-hero-img.is-night,.sr-photo-img,.sr-index-img,.sr-mode,.sr-mode *,.sr-mode-btn::before,.sr-mode::after,.sr-mode-tip,.sr-mode-tip *,.sr-tip-glass::before{transition:none!important;animation:none!important}}
   `;
   document.head.appendChild(st);
 
@@ -11191,43 +11183,101 @@ initPopupHoverReveal({
     // from then on it comes back whenever the mouse is over the switch.
     // It only points: it can't be clicked and never changes the cursor.
     const tip = main.querySelector(".sr-mode-tip");
-    let tipReady = false, used = false, on = null, over = null, card;
+    let tipReady = false, used = false, on = null, over = null;
     const words = tip && { day: tip.textContent.trim(), night: tip.dataset.nightText || tip.textContent.trim() };
+    const parts = {};
+    // optical centring: put the middle of the capitals on the middle of the bubble
+    const centreWord = () => {
+      const c = document.createElement("canvas").getContext("2d");
+      const cs = getComputedStyle(parts.word);
+      c.font = cs.fontWeight + " 100px " + cs.fontFamily;
+      const m = c.measureText("H");
+      if (!m.fontBoundingBoxAscent) return;
+      const base = (100 - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+      const y = ((50 - (base - m.actualBoundingBoxAscent / 2)) / 100) * parseFloat(cs.fontSize);
+      parts.word.style.setProperty("--word-y", y.toFixed(2) + "px");
+    };
+    // One outline for bubble + arrow. at = null: arrow on the right; a number: arrow on top at that x.
+    // 1 drop, 2 soft triangle, 3 long needle, 4 curled speech tail
+    const tipShape = (w, h, kind, at, o = 0) => {
+      const R = h / 2, n = (x, y) => (x + o).toFixed(1) + " " + (y + o).toFixed(1);
+      const K = {
+        1: { a: 50, L: 24, c1: 24, c2: 26, t: 2.5, b: 30 },
+        2: { a: 24, L: 17, c1: 4, c2: 9, t: 4, b: 17 },
+        3: { a: 34, L: 44, c1: 18, c2: 42, t: 1.2, b: 20 },
+      }[kind];
+      const pill = "A" + R + " " + R + " 0 0 1 ";
+      if (at === null) {
+        const cx = w - R;
+        const on = (deg) => { const r = (deg * Math.PI) / 180; return [cx + R * Math.cos(r), R + R * Math.sin(r), -Math.sin(r), Math.cos(r)]; };
+        const start = "M" + n(R, 0) + "L" + n(cx, 0);
+        const end = pill + n(cx, h) + "L" + n(R, h) + pill + n(R, 0) + "Z";
+        if (!K) {
+          const p = on(2), q = on(66);
+          return start + pill + n(p[0], p[1]) + "C" + n(w, R + 18) + " " + n(w + 6, h - 14) + " " + n(w + 22, h - 5) +
+            "C" + n(w + 25, h - 3) + " " + n(w + 23, h) + " " + n(w + 20, h) + "C" + n(w + 6, h + 1) + " " + n(q[0] + 12, q[1] + 2) + " " + n(q[0], q[1]) + end;
+        }
+        const p = on(-K.a), q = on(K.a), X = w + K.L;
+        return start + pill + n(p[0], p[1]) + "C" + n(p[0] + p[2] * K.c1, p[1] + p[3] * K.c1) + " " + n(X - K.c2, R - K.t) + " " + n(X, R - K.t) +
+          "A" + K.t + " " + K.t + " 0 0 1 " + n(X, R + K.t) + "C" + n(X - K.c2, R + K.t) + " " + n(q[0] - q[2] * K.c1, q[1] - q[3] * K.c1) + " " + n(q[0], q[1]) + end;
+      }
+      const T = Math.min(w - R - 6, Math.max(R + 6, at));
+      const start = "M" + n(R, 0);
+      const end = "L" + n(w - R, 0) + pill + n(w - R, h) + "L" + n(R, h) + pill + n(R, 0) + "Z";
+      if (!K)
+        return start + "L" + n(T - 26, 0) + "C" + n(T - 12, 0) + " " + n(T - 2, -8) + " " + n(T + 6, -20) + "C" + n(T + 8, -23) + " " + n(T + 11, -22) + " " + n(T + 11, -19) + "C" + n(T + 11, -10) + " " + n(T + 12, 0) + " " + n(T + 22, 0) + end;
+      const c = K.b * 0.55, up = Math.min(K.L, 30), e = up * 0.6;
+      return start + "L" + n(T - K.b, 0) + "C" + n(T - K.b + c, 0) + " " + n(T - K.t, -up + e) + " " + n(T - K.t, -up) +
+        "A" + K.t + " " + K.t + " 0 0 1 " + n(T + K.t, -up) + "C" + n(T + K.t, -up + e) + " " + n(T + K.b - c, 0) + " " + n(T + K.b, 0) + end;
+    };
     const putTip = (sw) => {
       const r = sw.getBoundingClientRect();
       const W = document.documentElement.clientWidth;
       const below = sw !== top || W < 1200;
-      const plate = tip.dataset.tip === "plate";
       tip.classList.toggle("is-below", below);
       tip.classList.toggle("is-nav", sw !== top); // on the plain page colour, so a deeper brown glass
       tip.style.left = "auto";
       if (below) {
         const edge = Math.max(16, W - r.right - 24);
         tip.style.right = edge + "px";
-        tip.style.top = Math.round(r.bottom + (plate ? 20 : 34)) + "px";
+        tip.style.top = Math.round(r.bottom + 19) + "px";
         tip.style.setProperty("--tail", Math.round(W - r.right + r.width / 2 - edge) + "px");
       } else {
-        tip.style.right = Math.round(W - r.left + (plate ? 32 : 42)) + "px";
+        tip.style.right = Math.round(W - r.left + 26) + "px";
         tip.style.top = Math.round(r.top + r.height / 2 - tip.offsetHeight / 2) + "px";
       }
+      // draw the outline (at 2x) for these words, with the arrow towards the switch
+      const w = tip.offsetWidth * 2, h = tip.offsetHeight * 2;
+      const at = below ? w - 2 * parseFloat(tip.style.getPropertyValue("--tail")) : 0;
+      const d = tipShape(w, h, tip.dataset.tail, below ? at : null);
+      parts.glass.style.clipPath = 'path("' + tipShape(w, h, tip.dataset.tail, below ? at : null, 80) + '")';
+      centreWord();
+      parts.edge.setAttribute("viewBox", "0 0 " + w + " " + h);
+      parts.edge.querySelectorAll("path").forEach((p) => p.setAttribute("d", d));
     };
     const hint = () => {
       if (!tip) return;
       const show = !!over || (tipReady && !used && !on);
       if (show && !tip.classList.contains("is-on")) {
-        card[0].textContent = card[1].textContent = words[html.classList.contains("sr-night") ? "night" : "day"];
+        parts.size.textContent = parts.word.textContent = words[html.classList.contains("sr-night") ? "night" : "day"];
         putTip(over || top);
         void tip.offsetWidth; // start from the hidden pose at the new place
       }
       tip.classList.toggle("is-on", show);
     };
     if (tip) {
-      tip.dataset.tip = new URLSearchParams(location.search).get("tip") || tip.dataset.tip || "bubbles";
+      tip.dataset.tail = new URLSearchParams(location.search).get("arrow") || tip.dataset.tail || "1";
       tip.style.fontFamily = top.style.fontFamily;
       tip.setAttribute("aria-hidden", "true");
-      tip.innerHTML = '<span class="sr-tip-size"></span><span class="sr-tip-card"></span><i></i><i></i>';
-      card = tip.children;
-      card[0].textContent = card[1].textContent = words.day;
+      tip.innerHTML =
+        '<span class="sr-tip-size"></span><span class="sr-tip-card"><span class="sr-tip-tilt"><span class="sr-tip-glass"></span>' +
+        '<svg class="sr-tip-edge" fill="none"><defs><mask id="luve-tip-out" maskUnits="userSpaceOnUse" x="-120" y="-120" width="900" height="480"><rect x="-120" y="-120" width="900" height="480" fill="#fff"/><path fill="#000"/></mask>' +
+        '<filter id="luve-tip-soft" x="-30%" y="-60%" width="160%" height="260%"><feGaussianBlur stdDeviation="16"/></filter>' +
+        '<linearGradient id="luve-tip-rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffaf3" stop-opacity=".95"/><stop offset=".5" stop-color="#f0e8dd" stop-opacity=".4"/><stop offset="1" stop-color="#f0e8dd" stop-opacity=".7"/></linearGradient></defs>' +
+        '<g mask="url(#luve-tip-out)"><path transform="translate(-14 26)" fill="rgba(28,15,6,.42)" filter="url(#luve-tip-soft)"/><path transform="translate(-6 6)" fill="rgba(181,140,103,.4)"/><path transform="translate(-4 4)" fill="rgba(214,196,174,.42)"/><path transform="translate(-2 2)" fill="rgba(240,232,221,.5)"/></g>' +
+        '<path stroke="url(#luve-tip-rim)" stroke-width="2"/></svg><span class="sr-tip-word"></span></span></span>';
+      ["size", "glass", "edge", "word"].forEach((k) => (parts[k] = tip.querySelector(".sr-tip-" + k)));
+      parts.size.textContent = parts.word.textContent = words.day;
       document.body.appendChild(tip);
       const arm = () => setTimeout(() => { place(); tipReady = true; hint(); }, 1400);
       if (window.__luveLoaderDone) arm();
@@ -11354,6 +11404,29 @@ initPopupHoverReveal({
       if (t) t.click();
     })
   );
+
+  // ── Brand line over a big photo ──
+  // Same move as the Home film (section 32): the photo starts small behind the words, the
+  // section holds, and it grows to full screen before the page goes on. Desktop only, as on
+  // Home; phones and tablets show it full screen. It starts just wide enough to hold the words.
+  const reel = main.querySelector(".sr-reel");
+  if (reel && window.gsap && window.ScrollTrigger && !still && innerWidth > 991) {
+    const media = reel.querySelector(".sr-reel-media"), line = reel.querySelector(".intro-subtitle");
+    ScrollTrigger.create({
+      trigger: reel,
+      start: "top top",
+      end: "+=100%",
+      pin: true,
+      scrub: true,
+      refreshPriority: 1,
+      invalidateOnRefresh: true,
+      animation: gsap.fromTo(
+        media,
+        { scale: () => Math.min(0.8, Math.max(0.4, (line.offsetWidth + 120) / innerWidth)), borderRadius: "20px" },
+        { scale: 1, borderRadius: "0px", ease: "none", force3D: true }
+      ),
+    });
+  }
 
   // ── Motion ──
   if (still || typeof gsap === "undefined" || !window.ScrollTrigger) return;
