@@ -10999,7 +10999,7 @@ initPopupHoverReveal({
 //     冇夜晚相嘅空間：張相保持原狀，唔會調暗
 //   - Day / Night 掣（同 Moodboard Automation 嗰粒一樣：液態滑動、hover 另一邊會填滿色）：
 //       頁頂：Designer 入面粒 .sr-mode，半透明玻璃、淨係 icon，放 burger 左邊，一 scroll 一齊淡出
-//       提示氣泡：Designer 入面嘅 .sr-mode-tip（字喺 Designer 改），指住粒掣，撳過一次就唔再出
+//       提示氣泡：Designer 入面嘅 .sr-mode-tip（字喺 Designer 改；夜晚嗰句 = 佢嘅 data-night-text），指住粒掣；轉過一次就收埋，滑鼠指住粒掣先再出
 //       落咗去：script 複製一粒淨係得 icon 嘅，喺 GET IN TOUCH 左邊，同兩粒掣一齊升上嚟
 //       手機頂部位置唔夠兩個 icon，淨係出一粒圓掣（日頭見到月亮、夜晚見到太陽）
 //   - 空間列表：hover 變色同 Profile 嘅 Services 一樣；click 用 ease in out 捲落去對應空間
@@ -11046,7 +11046,9 @@ initPopupHoverReveal({
     .sr-mode{isolation:isolate;gap:0;box-sizing:border-box;height:34px;padding:2px;background:var(--sw-bg);-webkit-backdrop-filter:saturate(1.8) blur(24px);backdrop-filter:saturate(1.8) blur(24px);box-shadow:inset 0 0 0 1px var(--sw-edge);transition:background-color .9s ${io},box-shadow .9s ${io}}
     .sr-mode.sr-mode-top{--sw-bg:rgba(240,232,221,.16);--sw-edge:rgba(240,232,221,.46);--sw-ink:#f0e8dd;--sw-on:#f0e8dd;--sw-on-ink:#795e49;-webkit-backdrop-filter:saturate(1.5) blur(14px);backdrop-filter:saturate(1.5) blur(14px)}
     .sr-mode-top .sr-mode-thumb{opacity:.88}
-    .sr-mode-top .sr-mode-btn{width:42px}
+    .sr-mode.sr-mode-top{height:42px;padding:4px;--sw-ic:20px}
+    .sr-mode-top .sr-mode-thumb{inset:4px}
+    .sr-mode-top .sr-mode-btn{width:54px}
     .sr-mode-top{opacity:1;visibility:visible;transition:background-color .9s ${io},box-shadow .9s ${io},opacity .3s ease .3s,visibility 0s linear .3s}
     .sr-mode-top.is-away{opacity:0;visibility:hidden;transition:background-color .9s ${io},box-shadow .9s ${io},opacity .3s ease,visibility 0s linear .3s}
     .sr-mode .sr-mode-thumb{inset:2px;width:auto;height:auto;background:none;border-radius:0;transform:none;pointer-events:none;z-index:-1;filter:url(#luve-sr-goo)}
@@ -11065,14 +11067,45 @@ initPopupHoverReveal({
     .sr-mode-nav.is-on{pointer-events:auto}
     .sr-mode-nav.is-on .sr-mode{translate:0 0;transition:background-color .9s ${io},box-shadow .9s ${io},translate .75s cubic-bezier(.215,.61,.355,1) .22s}
     .sr-mode-nav .sr-mode-btn{flex:1 1 50%;width:auto}
-    .sr-mode-tip{pointer-events:none;opacity:0;visibility:hidden;transform:translateX(14px) scale(.92);transform-origin:100% 50%;white-space:nowrap;cursor:pointer;transition:opacity .5s ${io},transform .6s ${io},visibility 0s linear .6s}
-    .sr-mode-tip::after{content:"";position:absolute;top:50%;right:-4px;width:11px;height:11px;margin-top:-5.5px;border-radius:2px;background:inherit;transform:rotate(45deg)}
-    .sr-mode-tip.is-on{pointer-events:auto;opacity:1;visibility:visible;transform:none;animation:luve-sr-tip 1.8s ${io} 1s infinite alternate;transition:opacity .8s ${io},transform .9s ${io},visibility 0s}
-    @keyframes luve-sr-tip{to{translate:var(--tip-x,5px) var(--tip-y,0)}}
-    @media (max-width:991px){
-      .sr-mode-tip{--tip-x:0px;--tip-y:-4px;transform:translateY(-12px) scale(.92);transform-origin:calc(100% - var(--tip-tail,40px)) 0}
-      .sr-mode-tip::after{top:-4px;right:calc(var(--tip-tail,40px) - 5.5px);margin:0}
-    }
+    /* 提示氣泡：兩個版本，data-tip="plate"（有透視嘅玻璃牌）或 "bubbles"（三粒玻璃泡） */
+    .sr-mode-tip{pointer-events:none;background:none;padding:0;box-shadow:none;white-space:nowrap;visibility:hidden;transition:visibility 0s linear .6s}
+    .sr-mode-tip.is-on{visibility:visible;transition:none}
+    .sr-tip-card,.sr-mode-tip i{background:linear-gradient(118deg,rgba(255,250,243,.42),rgba(240,232,221,.1) 46%,rgba(240,232,221,.24)),rgba(70,49,35,.34);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+    .sr-tip-card{position:relative;display:block;padding:14px 20px;text-shadow:0 1px 8px rgba(28,15,6,.35)}
+    .sr-mode-tip i{position:absolute;display:block}
+    .sr-mode-tip:not(.is-on) :is(.sr-tip-card,i){animation:none!important}
+
+    /* 牌用兩倍大細畫、再縮一半，斜住擺都清晰；.sr-tip-size 只係佔位 */
+    .sr-tip-size{display:none}
+    [data-tip=plate] .sr-tip-size{display:block;visibility:hidden;padding:15px 20px 13px}
+    [data-tip=plate] .sr-tip-card{position:absolute;right:0;top:50%;font-size:2em;padding:30px 40px 26px;margin-top:calc(-.5em - 28px);border-radius:24px;transform-origin:100% 50%;transform:perspective(420px) rotateY(76deg) scale(.5);opacity:0;-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5);box-shadow:inset 0 0 0 2px rgba(255,248,238,.5),inset 0 2px 0 rgba(255,255,255,.55),-2px 2px 0 rgba(240,232,221,.5),-4px 4px 0 rgba(214,196,174,.42),-6px 6px 0 rgba(181,140,103,.4),-28px 48px 68px -20px rgba(28,15,6,.6);transition:transform .55s ${io},opacity .4s ${io}}
+    [data-tip=plate].is-on .sr-tip-card{transform:perspective(420px) rotateY(24deg) rotateX(5deg) scale(.5);opacity:1;transition:transform 1.1s ${io} .25s,opacity .7s ${io} .25s;animation:luve-sr-plate 3.2s ${io} 1.4s infinite alternate}
+    @keyframes luve-sr-plate{from{transform:perspective(420px) rotateY(24deg) rotateX(5deg) scale(.5)}to{transform:perspective(420px) rotateY(10deg) rotateX(-3deg) scale(.5)}}
+    [data-tip=plate] i:first-of-type{top:50%;left:calc(100% + 3px);width:25px;height:1px;background:rgba(240,232,221,.85);-webkit-backdrop-filter:none;backdrop-filter:none;transform-origin:100% 50%;transform:scaleX(0);transition:transform .35s ${io}}
+    [data-tip=plate].is-on i:first-of-type{transform:none;transition:transform .45s ${io}}
+    [data-tip=plate] i:last-of-type{display:none}
+
+    [data-tip=bubbles] .sr-tip-card,[data-tip=bubbles] i{border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,248,238,.4),inset 0 2px 3px rgba(255,255,255,.5),inset 0 -9px 14px -4px rgba(255,226,190,.34),inset 0 -2px 3px rgba(28,15,6,.14),0 18px 28px -10px rgba(28,15,6,.55);opacity:0;scale:.3;transition:scale .45s ${io},opacity .3s ${io}}
+    [data-tip=bubbles] .sr-tip-card{padding:16px 24px 14px;transform-origin:110% 50%}
+    [data-tip=bubbles] .sr-tip-card::before{content:"";position:absolute;left:16px;top:5px;width:38%;height:9px;border-radius:999px;background:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,0));filter:blur(1.5px)}
+    [data-tip=bubbles] i:first-of-type{top:calc(50% + 1px);left:calc(100% + 6px);width:15px;height:15px}
+    [data-tip=bubbles] i:last-of-type{top:calc(50% - 5px);left:calc(100% + 26px);width:8px;height:8px}
+    [data-tip=bubbles].is-on :is(.sr-tip-card,i){opacity:1;scale:1}
+    [data-tip=bubbles].is-on i:last-of-type{transition:scale .5s ${io},opacity .3s ${io};animation:luve-sr-float 2.1s ${io} infinite alternate}
+    [data-tip=bubbles].is-on i:first-of-type{transition:scale .6s ${io} .16s,opacity .35s ${io} .16s;animation:luve-sr-float 2.6s ${io} .3s infinite alternate}
+    [data-tip=bubbles].is-on .sr-tip-card{transition:scale .85s ${io} .34s,opacity .5s ${io} .34s;animation:luve-sr-float 3.2s ${io} .6s infinite alternate}
+    @keyframes luve-sr-float{to{translate:0 -4px}}
+
+    /* 掣喺上、氣泡喺下（手機、平板、scroll 之後） */
+    [data-tip=plate].is-below .sr-tip-card{top:0;margin-top:0;right:calc(var(--tail,40px) * -1);transform-origin:calc(100% - var(--tail,40px) * 2) 0;transform:perspective(420px) rotateX(-76deg) scale(.5)}
+    [data-tip=plate].is-below.is-on .sr-tip-card{transform:perspective(420px) rotateX(-20deg) rotateY(7deg) scale(.5);animation-name:luve-sr-plate-b}
+    @keyframes luve-sr-plate-b{from{transform:perspective(420px) rotateX(-20deg) rotateY(7deg) scale(.5)}to{transform:perspective(420px) rotateX(-4deg) rotateY(-5deg) scale(.5)}}
+    [data-tip=plate].is-below i:first-of-type{top:-17px;left:auto;right:var(--tail,40px);width:1px;height:15px;transform-origin:50% 0;transform:scaleY(0)}
+    [data-tip=plate].is-below.is-on i:first-of-type{transform:none}
+    [data-tip=bubbles].is-below .sr-tip-card{transform-origin:calc(100% - var(--tail,40px)) -20px}
+    [data-tip=bubbles].is-below i:first-of-type{top:-18px;left:auto;right:calc(var(--tail,40px) - 4px);width:13px;height:13px}
+    [data-tip=bubbles].is-below i:last-of-type{top:-29px;left:auto;right:calc(var(--tail,40px) - 6px);width:7px;height:7px}
+    .sr-statement :is(.u-text-display,.intro-luve){color:var(${INK})!important}
     .body-showroom .anchor-scroll .anchor-arrow{color:var(${INK})}
     @media (max-width:767px){
       html body.body-showroom .anchor-scroll{transition:background-color .9s ${io}}
@@ -11083,7 +11116,8 @@ initPopupHoverReveal({
     }
     .sr-mode .sr-mode-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     @media (max-width:767px){
-      .sr-mode-top{width:34px;padding:0}
+      .sr-mode.sr-mode-top{width:42px;padding:0}
+      .sr-mode-top .sr-mode-btn{width:auto}
       .sr-mode-top.is-away{transition-duration:.9s,.9s,.2s,0s}
       .sr-mode-nav{width:auto!important}
       .sr-mode-nav .sr-mode{padding:0;width:auto;aspect-ratio:1;translate:0 calc(100% + 10px);transition:translate .38s cubic-bezier(.55,.055,.675,.19)}
@@ -11093,6 +11127,7 @@ initPopupHoverReveal({
       .sr-mode .sr-mode-btn[aria-pressed="true"]{opacity:0;transform:rotate(-60deg) scale(.6);pointer-events:none}
     }
     @media (max-width:389px){html body.body-showroom [data-enq-action=open].enq-trigger,html body.body-showroom .floating-burger-btn.floating-burger-btn{padding-inline:11px!important}}
+    @media (max-width:389px){.sr-mode.sr-mode-top{width:36px;height:36px;--sw-ic:18px}}
     @media (max-width:349px){.sr-mode-nav{display:none}}
     .sr-mode-btn:focus-visible,.sr-index-link:focus-visible{outline:2px solid #b58c67;outline-offset:3px}
     .sr-map>.w-embed{position:absolute;inset:0}
@@ -11114,7 +11149,7 @@ initPopupHoverReveal({
     html.sr-night .footer-section :is(.eyebrow,.footer-info-text,.footer-info-span,.footer-acknowledgement,.footer-bottom-text,.footer-bottom-value,.footer-bottom-state,.social-image,.loader-logo){color:var(${INK})!important}
     html.sr-night .footer-section a:not(:hover){color:var(${INK})!important}
     .sr-visit :is(.cover-about-title,.eyebrow,.footer-info-text,.link-text:not(:hover)){color:var(${INK})!important}
-    @media (prefers-reduced-motion:reduce){html,.sr-hero-img.is-night,.sr-photo-img,.sr-index-img,.sr-mode,.sr-mode *,.sr-mode-btn::before,.sr-mode-tip{transition:none!important;animation:none!important}}
+    @media (prefers-reduced-motion:reduce){html,.sr-hero-img.is-night,.sr-photo-img,.sr-index-img,.sr-mode,.sr-mode *,.sr-mode-btn::before,.sr-mode-tip,.sr-mode-tip *{transition:none!important;animation:none!important}}
   `;
   document.head.appendChild(st);
 
@@ -11149,22 +11184,56 @@ initPopupHoverReveal({
     document.body.appendChild(top);
 
     const btns = [top, nav].flatMap((n) => [...n.querySelectorAll("[data-sr-mode]")]);
-    // Hint bubble (.sr-mode-tip, text in Designer). Shows once the page is ready,
-    // leaves on scroll, and is gone for good after the first switch.
+    // Hint (.sr-mode-tip, words in Designer; night words in its data-night-text).
+    // Shows once the page is ready, leaves on scroll and after the first switch;
+    // from then on it comes back whenever the mouse is over the switch.
+    // It only points: it can't be clicked and never changes the cursor.
     const tip = main.querySelector(".sr-mode-tip");
-    let tipReady = false, used = false, on = null;
-    const hint = () => tip && tip.classList.toggle("is-on", tipReady && !used && !on);
+    let tipReady = false, used = false, on = null, over = null, card;
+    const words = tip && { day: tip.textContent.trim(), night: tip.dataset.nightText || tip.textContent.trim() };
+    const putTip = (sw) => {
+      const r = sw.getBoundingClientRect();
+      const W = document.documentElement.clientWidth;
+      const below = sw !== top || W < 1200;
+      const plate = tip.dataset.tip === "plate";
+      tip.classList.toggle("is-below", below);
+      tip.style.left = "auto";
+      if (below) {
+        const edge = Math.max(16, W - r.right - 24);
+        tip.style.right = edge + "px";
+        tip.style.top = Math.round(r.bottom + (plate ? 20 : 34)) + "px";
+        tip.style.setProperty("--tail", Math.round(W - r.right + r.width / 2 - edge) + "px");
+      } else {
+        tip.style.right = Math.round(W - r.left + (plate ? 32 : 42)) + "px";
+        tip.style.top = Math.round(r.top + r.height / 2 - tip.offsetHeight / 2) + "px";
+      }
+    };
+    const hint = () => {
+      if (!tip) return;
+      const show = !!over || (tipReady && !used && !on);
+      if (show && !tip.classList.contains("is-on")) {
+        card[0].textContent = card[1].textContent = words[html.classList.contains("sr-night") ? "night" : "day"];
+        putTip(over || top);
+        void tip.offsetWidth; // start from the hidden pose at the new place
+      }
+      tip.classList.toggle("is-on", show);
+    };
     if (tip) {
+      tip.dataset.tip = new URLSearchParams(location.search).get("tip") || tip.dataset.tip || "bubbles";
       tip.style.fontFamily = top.style.fontFamily;
+      tip.setAttribute("aria-hidden", "true");
+      tip.innerHTML = '<span class="sr-tip-size"></span><span class="sr-tip-card"></span><i></i><i></i>';
+      card = tip.children;
+      card[0].textContent = card[1].textContent = words.day;
       document.body.appendChild(tip);
-      tip.addEventListener("click", () => {
-        used = true;
-        setMode("night");
-        hint();
-      });
       const arm = () => setTimeout(() => { place(); tipReady = true; hint(); }, 1400);
       if (window.__luveLoaderDone) arm();
       else window.addEventListener("luve:loader-done", arm, { once: true });
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches)
+        [top, nav.firstChild].forEach((sw) => {
+          sw.addEventListener("mouseenter", () => { over = sw; hint(); });
+          sw.addEventListener("mouseleave", () => { over = null; hint(); });
+        });
     }
     const setMode = (mode) => {
       html.classList.toggle("sr-night", mode === "night");
@@ -11175,6 +11244,7 @@ initPopupHoverReveal({
         e.preventDefault();
         e.stopPropagation();
         used = true;
+        over = null;
         setMode(b.dataset.srMode);
         hint();
       };
@@ -11195,16 +11265,7 @@ initPopupHoverReveal({
           top.style.left = "auto";
           const right = Math.round(document.documentElement.clientWidth - r.left + (innerWidth < 768 ? 14 : 28));
           top.style.right = right + "px";
-          if (tip) {
-            // left of the switch; on phones and tablets the logo is there, so below it
-            const below = innerWidth < 992;
-            const mid = parseFloat(top.style.top) + top.offsetHeight / 2;
-            const edge = innerWidth < 768 ? 16 : right;
-            tip.style.top = Math.round(below ? mid + top.offsetHeight / 2 + 14 : mid - tip.offsetHeight / 2) + "px";
-            tip.style.left = "auto";
-            tip.style.right = (below ? edge : right + top.offsetWidth + 20) + "px";
-            tip.style.setProperty("--tip-tail", right + top.offsetWidth / 2 - edge + "px");
-          }
+          if (tip && tip.classList.contains("is-on") && !over) putTip(top);
         }
       }
       const pill = document.querySelector('[data-enq-action="open"]');
@@ -11222,6 +11283,7 @@ initPopupHoverReveal({
     const swap = (scrolled) => {
       if (scrolled === on) return;
       on = scrolled;
+      over = null;
       place();
       top.classList.toggle("is-away", on);
       nav.classList.toggle("is-on", on);
