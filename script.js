@@ -4500,7 +4500,8 @@ document.fonts.ready.then(() => {
           stagger: 0.08,
           scrollTrigger: {
             trigger: el,
-            start: "top 85%",
+            // Showroom 大標題貼近畫面底，一入頁就要出，唔等 scroll
+            start: el.closest(".sr-hero") ? "top bottom" : "top 85%",
             once: true,
           },
         });
