@@ -11139,7 +11139,7 @@ initPopupHoverReveal({
       const pill = document.querySelector('[data-enq-action="open"]');
       const mask = pill && pill.closest("[data-enq-trigger-mask]");
       if (mask && pill.offsetWidth) {
-        nav.style.top = mask.offsetTop + "px";
+        nav.style.top = mask.offsetTop + (pill.offsetParent === mask ? pill.offsetTop : 0) + "px";
         nav.style.height = pill.offsetHeight + "px";
         nav.style.right =
           Math.round(document.documentElement.clientWidth - pill.getBoundingClientRect().left + (innerWidth < 768 ? 8 : 10)) + "px";
