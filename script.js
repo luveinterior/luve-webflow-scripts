@@ -5456,6 +5456,11 @@ function initSmartLoader() {
     return;
   }
 
+  // Head Code 有個純 CSS 保險：9 秒後 script 仍未開到，loader 自己淡出。
+  // 行到呢度即係 script 開到：熄咗保險；如果佢已經淡出咗，就唔好再彈返出嚟
+  const lifted = getComputedStyle(loader).visibility === "hidden";
+  loader.style.animation = "none";
+
   const progressBar = document.querySelector(".loader-progress-bar");
   const slogan = document.querySelector(
     ".loader-slogan .intro-subtitle-heading"
@@ -5637,6 +5642,11 @@ function initSmartLoader() {
   if (window.__luveLife && window.__luveLife.gen > 0) {
     window.__luveLoaderDone = true;
     // nothing — Section 00 lifts the overlay itself after the new page is ready
+  } else if (lifted) {
+    loader.style.display = "none";
+    window.__luveLoaderDone = true;
+    window.dispatchEvent(new Event("luve:loader-done"));
+    try { sessionStorage.removeItem("internal-transition"); } catch (e) {}
   } else try {
     const isInternal = sessionStorage.getItem("internal-transition");
     if (isInternal) {
@@ -5796,6 +5806,7 @@ initCurrentYear();
 // 功能：Lenis 平滑捲動與 Hero 區域視差動畫
 // =====================================================
 document.addEventListener("DOMContentLoaded", function () {
+  if (typeof Lenis === "undefined") return; // 冇 Lenis 就用瀏覽器原本嘅捲動
   const lenis = new Lenis({
     duration: 1.2,
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -10987,7 +10998,8 @@ initPopupHoverReveal({
 //     夜晚相：同一個 .sr-photo 入面加多張圖，class 用 .sr-photo-img.is-night
 //     冇夜晚相嘅空間：張相保持原狀，唔會調暗
 //   - Day / Night 掣（同 Moodboard Automation 嗰粒一樣：液態滑動、hover 另一邊會填滿色）：
-//       頁頂：Designer 入面粒 .sr-mode，放 burger 左邊，同 burger 置中並排，一 scroll 一齊淡出
+//       頁頂：Designer 入面粒 .sr-mode，半透明玻璃、淨係 icon，放 burger 左邊，一 scroll 一齊淡出
+//       提示氣泡：Designer 入面嘅 .sr-mode-tip（字喺 Designer 改），指住粒掣，撳過一次就唔再出
 //       落咗去：script 複製一粒淨係得 icon 嘅，喺 GET IN TOUCH 左邊，同兩粒掣一齊升上嚟
 //       手機頂部位置唔夠兩個 icon，淨係出一粒圓掣（日頭見到月亮、夜晚見到太陽）
 //   - 空間列表：hover 變色同 Profile 嘅 Services 一樣；click 用 ease in out 捲落去對應空間
@@ -11032,6 +11044,9 @@ initPopupHoverReveal({
     html{--sw-bg:#f0e8dd;--sw-edge:#b58c67;--sw-ink:#795e49;--sw-on:#795e49;--sw-on-ink:#f0e8dd}
     html.sr-night{--sw-bg:rgba(44,36,30,.62);--sw-edge:rgba(240,232,221,.38);--sw-ink:rgba(240,232,221,.82);--sw-on:#f0e8dd;--sw-on-ink:#795e49}
     .sr-mode{isolation:isolate;gap:0;box-sizing:border-box;height:34px;padding:2px;background:var(--sw-bg);-webkit-backdrop-filter:saturate(1.8) blur(24px);backdrop-filter:saturate(1.8) blur(24px);box-shadow:inset 0 0 0 1px var(--sw-edge);transition:background-color .9s ${io},box-shadow .9s ${io}}
+    .sr-mode.sr-mode-top{--sw-bg:rgba(240,232,221,.16);--sw-edge:rgba(240,232,221,.46);--sw-ink:#f0e8dd;--sw-on:#f0e8dd;--sw-on-ink:#795e49;-webkit-backdrop-filter:saturate(1.5) blur(14px);backdrop-filter:saturate(1.5) blur(14px)}
+    .sr-mode-top .sr-mode-thumb{opacity:.88}
+    .sr-mode-top .sr-mode-btn{width:42px}
     .sr-mode-top{opacity:1;visibility:visible;transition:background-color .9s ${io},box-shadow .9s ${io},opacity .3s ease .3s,visibility 0s linear .3s}
     .sr-mode-top.is-away{opacity:0;visibility:hidden;transition:background-color .9s ${io},box-shadow .9s ${io},opacity .3s ease,visibility 0s linear .3s}
     .sr-mode .sr-mode-thumb{inset:2px;width:auto;height:auto;background:none;border-radius:0;transform:none;pointer-events:none;z-index:-1;filter:url(#luve-sr-goo)}
@@ -11050,9 +11065,24 @@ initPopupHoverReveal({
     .sr-mode-nav.is-on{pointer-events:auto}
     .sr-mode-nav.is-on .sr-mode{translate:0 0;transition:background-color .9s ${io},box-shadow .9s ${io},translate .75s cubic-bezier(.215,.61,.355,1) .22s}
     .sr-mode-nav .sr-mode-btn{flex:1 1 50%;width:auto}
-    .sr-mode-nav .sr-mode-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .sr-mode-tip{pointer-events:none;opacity:0;visibility:hidden;transform:translateX(14px) scale(.92);transform-origin:100% 50%;white-space:nowrap;cursor:pointer;transition:opacity .5s ${io},transform .6s ${io},visibility 0s linear .6s}
+    .sr-mode-tip::after{content:"";position:absolute;top:50%;right:-4px;width:11px;height:11px;margin-top:-5.5px;border-radius:2px;background:inherit;transform:rotate(45deg)}
+    .sr-mode-tip.is-on{pointer-events:auto;opacity:1;visibility:visible;transform:none;animation:luve-sr-tip 1.8s ${io} 1s infinite alternate;transition:opacity .8s ${io},transform .9s ${io},visibility 0s}
+    @keyframes luve-sr-tip{to{translate:var(--tip-x,5px) var(--tip-y,0)}}
+    @media (max-width:991px){
+      .sr-mode-tip{--tip-x:0px;--tip-y:-4px;transform:translateY(-12px) scale(.92);transform-origin:calc(100% - var(--tip-tail,40px)) 0}
+      .sr-mode-tip::after{top:-4px;right:calc(var(--tip-tail,40px) - 5.5px);margin:0}
+    }
+    .body-showroom .anchor-scroll .anchor-arrow{color:var(${INK})}
     @media (max-width:767px){
-      .sr-mode .sr-mode-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+      html body.body-showroom .anchor-scroll{transition:background-color .9s ${io}}
+      html.sr-night body .anchor-scroll{background:#f0e8dd}
+      html.sr-night body .anchor-scroll::before{background:#795e49}
+      html.sr-night body .anchor-scroll .anchor-arrow{color:#795e49!important}
+      html.sr-night body .anchor-scroll:active .anchor-arrow{color:#f0e8dd!important}
+    }
+    .sr-mode .sr-mode-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    @media (max-width:767px){
       .sr-mode-top{width:34px;padding:0}
       .sr-mode-top.is-away{transition-duration:.9s,.9s,.2s,0s}
       .sr-mode-nav{width:auto!important}
@@ -11084,7 +11114,7 @@ initPopupHoverReveal({
     html.sr-night .footer-section :is(.eyebrow,.footer-info-text,.footer-info-span,.footer-acknowledgement,.footer-bottom-text,.footer-bottom-value,.footer-bottom-state,.social-image,.loader-logo){color:var(${INK})!important}
     html.sr-night .footer-section a:not(:hover){color:var(${INK})!important}
     .sr-visit :is(.cover-about-title,.eyebrow,.footer-info-text,.link-text:not(:hover)){color:var(${INK})!important}
-    @media (prefers-reduced-motion:reduce){html,.sr-hero-img.is-night,.sr-photo-img,.sr-index-img,.sr-mode,.sr-mode *,.sr-mode-btn::before{transition:none!important}}
+    @media (prefers-reduced-motion:reduce){html,.sr-hero-img.is-night,.sr-photo-img,.sr-index-img,.sr-mode,.sr-mode *,.sr-mode-btn::before,.sr-mode-tip{transition:none!important;animation:none!important}}
   `;
   document.head.appendChild(st);
 
@@ -11119,6 +11149,23 @@ initPopupHoverReveal({
     document.body.appendChild(top);
 
     const btns = [top, nav].flatMap((n) => [...n.querySelectorAll("[data-sr-mode]")]);
+    // Hint bubble (.sr-mode-tip, text in Designer). Shows once the page is ready,
+    // leaves on scroll, and is gone for good after the first switch.
+    const tip = main.querySelector(".sr-mode-tip");
+    let tipReady = false, used = false, on = null;
+    const hint = () => tip && tip.classList.toggle("is-on", tipReady && !used && !on);
+    if (tip) {
+      tip.style.fontFamily = top.style.fontFamily;
+      document.body.appendChild(tip);
+      tip.addEventListener("click", () => {
+        used = true;
+        setMode("night");
+        hint();
+      });
+      const arm = () => setTimeout(() => { place(); tipReady = true; hint(); }, 1400);
+      if (window.__luveLoaderDone) arm();
+      else window.addEventListener("luve:loader-done", arm, { once: true });
+    }
     const setMode = (mode) => {
       html.classList.toggle("sr-night", mode === "night");
       btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.srMode === mode)));
@@ -11127,7 +11174,9 @@ initPopupHoverReveal({
       const pick = (e) => {
         e.preventDefault();
         e.stopPropagation();
+        used = true;
         setMode(b.dataset.srMode);
+        hint();
       };
       b.addEventListener("click", pick);
       b.addEventListener("keydown", (e) => e.key === " " && pick(e));
@@ -11144,7 +11193,18 @@ initPopupHoverReveal({
         if (r.width && r.top > -1 && r.top < 200) {
           top.style.top = Math.round(r.top + r.height / 2 - top.offsetHeight / 2) + "px";
           top.style.left = "auto";
-          top.style.right = Math.round(document.documentElement.clientWidth - r.left + (innerWidth < 768 ? 14 : 28)) + "px";
+          const right = Math.round(document.documentElement.clientWidth - r.left + (innerWidth < 768 ? 14 : 28));
+          top.style.right = right + "px";
+          if (tip) {
+            // left of the switch; on phones and tablets the logo is there, so below it
+            const below = innerWidth < 992;
+            const mid = parseFloat(top.style.top) + top.offsetHeight / 2;
+            const edge = innerWidth < 768 ? 16 : right;
+            tip.style.top = Math.round(below ? mid + top.offsetHeight / 2 + 14 : mid - tip.offsetHeight / 2) + "px";
+            tip.style.left = "auto";
+            tip.style.right = (below ? edge : right + top.offsetWidth + 16) + "px";
+            tip.style.setProperty("--tip-tail", right + top.offsetWidth / 2 - edge + "px");
+          }
         }
       }
       const pill = document.querySelector('[data-enq-action="open"]');
@@ -11159,13 +11219,13 @@ initPopupHoverReveal({
           Math.round(document.documentElement.clientWidth - pill.getBoundingClientRect().left + (innerWidth < 768 ? 8 : 10)) + "px";
       }
     };
-    let on = null;
     const swap = (scrolled) => {
       if (scrolled === on) return;
       on = scrolled;
       place();
       top.classList.toggle("is-away", on);
       nav.classList.toggle("is-on", on);
+      hint();
       top.toggleAttribute("inert", on);
       nav.toggleAttribute("inert", !on);
     };
