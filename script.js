@@ -11529,7 +11529,7 @@ initPopupHoverReveal({
       it.classList.toggle("is-open", open);
       it.style.setProperty("--y", y + "px");
       it.style.setProperty("--iy", open ? "0px" : -(m.open - m.shut) / 2 + "px");
-      it.style.setProperty("--ty", open ? m.open - m.pad - caps[i].offsetHeight - m.shut + 4 + "px" : "0px");
+      it.style.setProperty("--ty", open ? m.open - m.pad - caps[i].offsetHeight - Math.max(m.shut - 4, m.name) + "px" : "0px");
       y += (open ? m.open : m.shut) + m.gap;
     });
   };
@@ -11553,7 +11553,7 @@ initPopupHoverReveal({
     open = Math.round(Math.min(open, w * (phone ? 1 : 0.72)));
     const h = open + (n - 1) * (shut + gap);
     const top = Math.round(nav + Math.max(0, (room - h) / 2));
-    m = { gap, pad, shut, open, h, top, run: n * (phone ? 105 : 130) };
+    m = { gap, pad, shut, open, h, top, name: phone ? 36 : 46, run: n * (phone ? 105 : 130) };
     const v = { "--gap": gap, "--pad": pad, "--shut": shut, "--open": open, "--h": h, "--top": top, "--run": m.run, "--fs": phone ? 20 : 27, "--fz": phone ? 12 : 14 };
     Object.keys(v).forEach((k) => wrap.style.setProperty(k, v[k] + "px"));
     let bg = "", e = wrap;
