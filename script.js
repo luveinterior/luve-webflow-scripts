@@ -8386,7 +8386,10 @@ initPopupHoverReveal({
       // The wordmark box includes the accent on the É, so the capital letters
       // sit 12% of the box height below its centre. Lift the box by that much
       // so the letters (not the accent) are centred on the pills.
-      const pillTop = Number.isFinite(maskTop) ? maskTop : r.top - ty;
+      // (on phones the pills sit a little below the top of their holder)
+      const pillTop =
+        (Number.isFinite(maskTop) ? maskTop : r.top - ty) +
+        (Number.isFinite(maskTop) && pill.offsetParent === mask ? pill.offsetTop : 0);
       wrap.style.top = Math.round(pillTop - h * 0.121) + "px";
       wrap.style.left = Math.max(16, Math.round(innerWidth - r.right)) + "px";
       wrap.style.setProperty("--mini-h", Math.round(h) + "px");
