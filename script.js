@@ -11001,7 +11001,7 @@ initPopupHoverReveal({
 //       頁頂：Designer 入面粒 .sr-mode，半透明玻璃、淨係 icon，放 burger 左邊，一 scroll 一齊淡出
 //       提示氣泡：Designer 入面嘅 .sr-mode-tip（字喺 Designer 改；夜晚嗰句 = 佢嘅 data-night-text），指住粒掣；轉過一次就收埋，滑鼠指住粒掣先再出
 //       落咗去：script 複製一粒淨係得 icon 嘅，喺 GET IN TOUCH 左邊，同兩粒掣一齊升上嚟
-//       手機：頁頂嗰粒放右下角（返頂掣同一個位），淨係出一粒圓掣（日頭見到月亮、夜晚見到太陽），提示字喺粒掣入面打開
+//       手機：得一粒圓掣，長期喺右下角，返頂掣喺佢上面淡入（日頭見到月亮、夜晚見到太陽），提示字喺粒掣入面打開
 //   - 空間列表：hover 變色同 Profile 嘅 Services 一樣；click 用 ease in out 捲落去對應空間
 //   - 相片：入場由下揭開；hover 慢慢放大
 //   - GET IN TOUCH（data-sr-enquire）：打開 enquiry panel
@@ -11104,32 +11104,30 @@ initPopupHoverReveal({
     }
     .sr-mode .sr-mode-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     @media (max-width:767px){
-      .sr-mode-nav{width:auto!important}
-      .sr-mode-nav .sr-mode{padding:0;width:auto;aspect-ratio:1;translate:0 calc(100% + 10px);transition:translate .38s cubic-bezier(.55,.055,.675,.19)}
-      .sr-mode-nav.is-on .sr-mode{transition:background-color .9s ${io},box-shadow .9s ${io},translate .6s cubic-bezier(.215,.61,.355,1) .22s}
+      .sr-mode-nav{display:none}
       .sr-mode .sr-mode-thumb{display:none}
       .sr-mode .sr-mode-btn{position:absolute;inset:0;width:auto;height:auto;transition:opacity .4s ${io},transform .5s ${io},color .4s ${io}}
       .sr-mode .sr-mode-btn[aria-pressed="true"]{opacity:0;transform:rotate(-60deg) scale(.6);pointer-events:none}
     }
-    @media (max-width:389px){html body.body-showroom [data-enq-action=open].enq-trigger,html body.body-showroom .floating-burger-btn.floating-burger-btn{padding-inline:11px!important}}
-    /* 手機頁頂粒掣：放喺返頂掣同一個位（返頂掣 scroll 落去先出，兩粒唔會同時見到）。
-       提示字喺粒掣入面向左打開，再自己收返埋，成粒都撳得 */
+    /* 手機：得一粒掣，長期喺右下角；返頂掣 scroll 落去先淡入，放喺佢上面。
+       Day 係淺色底、Night 係深色底。提示字喺粒掣入面向左打開，再自己收返埋，成粒都撳得 */
     .sr-mode-label{display:none}
     @media (max-width:767px){
       .sr-mode-tip{display:none}
-      .sr-mode.sr-mode-top{top:auto;left:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;--sw-ic:20px;--sw-bg:rgba(60,42,30,.3);transform:translateZ(0);transition:width .9s ${io},opacity .35s ease .3s,visibility 0s linear .3s}
+      .sr-mode.sr-mode-top{top:auto;left:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;z-index:14;--sw-ic:20px;--sw-bg:#f0e8dd;--sw-edge:rgba(121,94,73,.3);--sw-ink:#795e49;--ring-a:#795e49;--ring-b:#b58c67;transform:translateZ(0);transition:width .9s ${io},background-color .9s ${io},box-shadow .9s ${io}}
+      html.sr-night .sr-mode.sr-mode-top{--sw-bg:#2a211b;--sw-edge:rgba(240,232,221,.3);--sw-ink:#f0e8dd;--ring-a:#f0e8dd;--ring-b:#fffaf3}
+      html body.body-showroom .anchor-scroll{bottom:calc(72px + env(safe-area-inset-bottom))!important}
       .sr-mode.sr-mode-top.is-open{width:var(--open-w,160px)}
-      .sr-mode.sr-mode-top.is-away{transition:width .3s ${io},opacity .2s ease,visibility 0s linear .2s}
+      .sr-mode.sr-mode-top.is-away{opacity:1;visibility:visible}
       .sr-mode-top .sr-mode-btn{width:auto;justify-content:flex-end;padding-right:12px;transition:opacity .4s ${io}}
       .sr-mode-top .sr-mode-btn::before{display:none}
       .sr-mode-top .sr-mode-btn svg{transition:transform .5s ${io}}
-      .sr-mode.sr-mode-top .sr-mode-btn[aria-pressed="false"]{color:#f0e8dd}
+      .sr-mode.sr-mode-top .sr-mode-btn[aria-pressed="false"]{color:var(--sw-ink)}
       .sr-mode.sr-mode-top .sr-mode-btn[aria-pressed="true"]{transform:none}
       .sr-mode-top .sr-mode-btn[aria-pressed="true"] svg{transform:rotate(-60deg) scale(.6)}
-      .sr-mode-label{display:flex;align-items:center;position:absolute;left:0;top:0;bottom:0;right:42px;overflow:hidden;padding-left:18px;color:#f0e8dd;font-size:13px;line-height:1;font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s ${io}}
+      .sr-mode-label{display:flex;align-items:center;position:absolute;left:0;top:0;bottom:0;right:42px;overflow:hidden;padding-left:18px;color:var(--sw-ink);font-size:13px;line-height:1;font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s ${io}}
       .sr-mode-top.is-open .sr-mode-label{opacity:1;transition:opacity .5s ${io} .4s}
     }
-    @media (max-width:349px){.sr-mode-nav{display:none}}
     .sr-mode-btn:focus-visible,.sr-index-link:focus-visible{outline:2px solid #b58c67;outline-offset:3px}
     .sr-map>.w-embed{position:absolute;inset:0}
     .sr-map-frame{display:block;width:100%;height:100%;border:0;pointer-events:none;filter:grayscale(.45) sepia(.2) contrast(.95) brightness(1.04)}
@@ -11333,8 +11331,13 @@ initPopupHoverReveal({
       top.classList.toggle("is-away", on);
       nav.classList.toggle("is-on", on);
       hint();
-      top.toggleAttribute("inert", on);
-      nav.toggleAttribute("inert", !on);
+      lock();
+    };
+    // the copy that is out of sight can't be reached (phones only have the one)
+    const lock = () => {
+      const phone = innerWidth < 768;
+      top.toggleAttribute("inert", !!on && !phone);
+      nav.toggleAttribute("inert", !on || phone);
     };
     // the same signal that moves the logo, burger, GET IN TOUCH and MENU
     window.addEventListener("luve:floating-menu-visibility", (e) => {
@@ -11342,7 +11345,7 @@ initPopupHoverReveal({
     });
     const now = () => swap(window.scrollY > window.__luveNavThreshold());
     window.addEventListener("scroll", () => on === null && now(), { passive: true });
-    window.addEventListener("resize", place);
+    window.addEventListener("resize", () => { place(); lock(); });
     window.addEventListener("load", () => setTimeout(place, 60));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
     now();
