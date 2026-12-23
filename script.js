@@ -5449,6 +5449,257 @@ const LUVE_EASE = {
   out3: "cubic-bezier(.215,.61,.355,1)",
 };
 
+// =====================================================
+// 26b. Christmas Loader — 聖誕限定載入動畫（原本嗰個喺下面，冇刪、冇改）
+// 功能：毛冷針織圖案（波浪、圓點、雪花、方格）喺上下織出嚟，雪花慢慢橫移；
+//       中間一筆一筆手寫 "Wish you a Merry Christmas / For spirits who LUVÉ design"。
+//       一定播晒先入網站，同真正載入速度無關。
+//   ★ 改字 / 速度 / 顏色：改 XMAS 呢段。改字只可以用 GLYPHS 入面有嘅字母。
+//   ★ UNTIL（香港時間）之後自動用返原本嘅 loader；想即刻用返：ON 改做 false。
+//   字母筆順：EMS Allure / EMS Felix（SIL Open Font License）
+// =====================================================
+const XMAS = {
+  ON: true,
+  UNTIL: "2027-01-02T00:00:00+08:00",
+  wide: ["Wish you a Merry Christmas", "For spirits who LUVÉ design"],
+  phone: ["Wish you a", "Merry Christmas", "For spirits who", "LUVÉ design"],
+  ground: "#795e49", // Brand Dark
+  light: "#f0e8dd", // Brand Light：雪花、圓點、字
+  accent: "#cfbea6", // Brand Middle：波浪、方格
+  writeFrom: 1250, // 幾時開始寫（毫秒）
+  writeFor: 4000, // 寫晒兩句用幾耐
+  hold: 900, // 寫完停幾耐
+};
+const xmasOn = () =>
+  XMAS.ON &&
+  Date.now() < Date.parse(XMAS.UNTIL) &&
+  !document.querySelector(".lc-page") && // Digital Card：客人撳開要即刻見到
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+  !!Element.prototype.animate;
+
+function playXmasLoader(loader) {
+  const GLYPHS = {"C":[690,"M296 -362L403 -372L526 -441L617 -526L658 -608L639 -680L564 -712L375 -662L249 -576L110 -419L41 -280L13 -132L60 -25L189 32L346 16L476 -35L595 -113L668 -189"],"F":[624,"M517 -576L435 -551L369 -479L331 -384L277 -296L217 -170L164 -76L158 -25L176 0L224 -9L252 -47L268 -66M72 -372L25 -403L-6 -476L44 -589L145 -652L346 -690L513 -674L630 -658L709 -658L791 -655L828 -677L813 -680L740 -605L718 -554L721 -507M230 -309L195 -287L570 -331"],"L":[560,"M519 -716L438 -755L360 -737L279 -670L236 -592L197 -292L177 -141L151 -95L64 -14L116 -35L194 -25L292 39L405 120L529 177L620 180L674 131"],"M":[1351,"M224 -536L302 -570L343 -605L378 -646L406 -693L428 -699L365 -529L287 -315L205 -148L129 -19L63 41L0 60L-38 16L-19 -47L94 -186L249 -356L447 -542L570 -614L649 -633L721 -605L756 -513L740 -315L721 -189L687 -76L712 -82L784 -198L961 -463L1036 -570L1106 -621L1156 -614L1175 -589L1188 -539L1150 -428L1112 -350L1068 -255L1046 -180L1046 -101L1084 -22L1181 -38L1285 -129L1320 -183"],"U":[820,"M39 -448L39 -543L74 -632L138 -709L197 -737L335 -741L392 -745L374 -737L328 -592L297 -353L276 -159L300 -60L338 -28L399 -28L466 -71L540 -177L589 -261L635 -346L653 -377L724 -727L745 -745L724 -724L638 -318L625 -166L635 -92L670 -39L706 -32L752 -28L794 -71"],"V":[700,"M18 -448L32 -550L78 -656L156 -716L240 -741L314 -730L353 -660L381 -543L392 -405L395 -268L399 -141L392 -25L479 -184L582 -374L691 -592L737 -706L720 -734L645 -734"],"W":[1206,"M69 -444L35 -476L9 -545L47 -614L145 -662L265 -680L391 -677L460 -665L488 -652M416 -709L387 -592L328 -501L220 -353L135 -217L91 -145L54 -66L41 -6L47 38L63 57L98 66L148 60L233 28L328 -28L394 -85L495 -167L586 -268L684 -394L712 -469L721 -529L712 -586L677 -570L665 -507L668 -416L662 -299L687 -176L731 -91L788 -41L876 -3L939 -13L986 -32L1052 -126L1096 -224L1118 -324L1128 -387L1115 -517L1084 -598L1017 -649L945 -668L898 -662L876 -643"],"a":[526,"M495 -183L457 -132L406 -79L331 -32L271 -19L243 -63L255 -142L296 -274L277 -243L176 -145L69 -57L-19 -19L-63 -66L-57 -154L35 -261L148 -331L230 -356L312 -356L324 -343"],"d":[381,"M328 -312L302 -356L258 -369L151 -334L47 -265L-38 -176L-63 -107L-57 -50L13 -16L79 -63L176 -148L277 -252L387 -334L532 -457L668 -592L693 -668L690 -709L639 -721L561 -684L510 -633L441 -523L387 -425L293 -217L246 -66L233 44L258 98L302 113L340 101"],"e":[346,"M66 -170L148 -211L217 -249L252 -306L239 -350L180 -356L63 -287L16 -252L-35 -192L-66 -139L-72 -88L-50 -44L32 -9L170 -44L214 -82L277 -135L315 -183"],"g":[469,"M306 -350L195 -353L69 -287L-16 -205L-57 -164L-79 -110L-60 -57L-19 -19L91 -69L176 -158L265 -252L287 -274L318 -274L164 85L35 331L-22 381L-72 410L-117 416L-167 381L-148 280L-79 220L22 132L85 88L258 -22L369 -110L438 -183"],"h":[561,"M-32 -183L113 -315L343 -482L447 -605L469 -702L394 -718L324 -662L255 -586L180 -457L101 -309L13 -32L110 -148L192 -252L287 -315L328 -334L350 -312L340 -261L290 -183L261 -76L284 -19L350 -19L413 -63L482 -129L529 -183"],"i":[249,"M-32 -183L38 -236L60 -328L-38 -85L-19 -22L54 -6L132 -69L183 -129L217 -183M123 -476L94 -438"],"m":[687,"M-32 -183L47 -255L76 -321L-35 -28L38 -104L167 -252L233 -309L280 -337L302 -340L309 -312L296 -274L208 -107L318 -195L403 -261L491 -293L447 -230L400 -94L413 -38L472 -19L561 -69L655 -183"],"n":[580,"M148 -328L41 -25L183 -186L271 -280L334 -318L381 -337L394 -312L331 -195L290 -101L293 -47L328 -16L387 -25L450 -69L513 -132L548 -183"],"o":[391,"M195 -337L142 -365L66 -315L-6 -233L-41 -161L-57 -76L13 -9L101 -41L183 -110L230 -208L239 -246L239 -284L220 -284M167 -158L183 -101L214 -72L255 -76L296 -110L359 -183"],"p":[356,"M25 -359L-72 -57L-176 192L-227 350L-255 369L-91 -38L-44 -13L85 -63L208 -135L258 -227L268 -299L227 -346L139 -321L72 -274L16 -198L-25 -148L-91 -32"],"r":[369,"M-32 -183L35 -287L154 -463L47 -391L47 -365L60 -356L258 -353L145 -214L82 -101L98 -22L186 -28L296 -132L337 -183"],"s":[302,"M-32 -183L9 -217L35 -261L66 -328L117 -394L249 -447L293 -454L343 -444L350 -413L343 -381L328 -365M54 -274L72 -233L161 -183L198 -135L195 -88L151 -35L79 6L32 28L-25 32L-35 19L-35 -16L-16 -35"],"t":[290,"M-32 -183L19 -224L54 -261L110 -337L183 -457L217 -510L183 -517L9 -151L-6 -66L19 -22L98 -28L192 -110L258 -183M54 -346L258 -356"],"u":[495,"M47 -309L-19 -217L-54 -123L-57 -57L-9 -28L79 -54L145 -139L227 -239L293 -353L324 -343L214 -164L205 -98L202 -54L255 -22L321 -41L413 -120L463 -183"],"w":[554,"M69 -346L-13 -227L-57 -120L-63 -69L-50 -32L-3 -19L57 -41L120 -113L195 -227L236 -290L265 -287L205 -176L195 -85L224 -32L280 -16L391 -82L501 -205L551 -312L551 -369L529 -422L476 -435"],"y":[488,"M88 -312L3 -233L-32 -186L-47 -132L-54 -85L-38 -47L13 -32L69 -47L176 -151L280 -277L334 -334L369 -331L274 -139L183 98L107 230L28 346L-28 397L-135 394L-167 346L-123 252L-16 167L123 66L265 -9L406 -123L457 -183"],"É":[745,"M85 -451L109 -600L144 -656L202 -709L279 -737L670 -737L384 -737L346 -579L325 -430L571 -430L321 -430L300 -276L279 -162L240 -81L218 -42L177 -11L226 -35L554 -32L620 -74M626 -1116L618 -1073L597 -1020L572 -981L548 -950"]," ":[302,""]};
+  const W = loader.clientWidth || innerWidth, H = loader.clientHeight || innerHeight;
+  const phone = W < 768, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const box = document.createElement("div");
+  box.className = "luve-xmas";
+  box.setAttribute("role", "img");
+  box.setAttribute("aria-label", XMAS.wide.join(". "));
+  box.style.cssText = "position:absolute;inset:0;overflow:hidden;z-index:30;background:" + XMAS.ground;
+  loader.appendChild(box);
+  luveAnim(box, [{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
+
+  // ── one knitted stitch: two slanted loops, like a small V ──
+  const px = Math.max(3, Math.round(Math.min(Math.max((H * 0.285) / 49, 3.2), 7.5) * dpr)); // device pixels
+  const cell = px / dpr;
+  const stitch = (fill, shade) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = px;
+    const x = c.getContext("2d");
+    [-1, 1].forEach((k) => {
+      x.save();
+      x.translate(px * (0.5 + k * 0.245), px * 0.5);
+      x.rotate(k * 0.5);
+      x.beginPath();
+      x.ellipse(0, 0, px * 0.235, px * 0.6, 0, 0, 7);
+      x.fillStyle = fill;
+      x.fill();
+      if (shade) {
+        x.lineWidth = Math.max(0.5, px * 0.07);
+        x.strokeStyle = shade;
+        x.stroke();
+      }
+      x.restore();
+    });
+    return c;
+  };
+  const LIGHT = stitch(XMAS.light, "rgba(90,66,48,.28)"), ACC = stitch(XMAS.accent, "rgba(90,66,48,.3)");
+
+  // plain knitting behind everything
+  const tile = document.createElement("canvas");
+  tile.width = tile.height = px;
+  const tx = tile.getContext("2d");
+  tx.fillStyle = "rgba(52,36,24,.34)";
+  tx.fillRect(0, 0, px, px);
+  tx.drawImage(stitch(XMAS.ground, "rgba(255,240,222,.05)"), 0, 0);
+  const wool = document.createElement("div");
+  wool.style.cssText =
+    "position:absolute;inset:0;background:url(" + tile.toDataURL() + ") 0 0/" + cell + "px " + cell + "px";
+  const shade = document.createElement("div");
+  shade.style.cssText =
+    "position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,236,214,.07),rgba(48,32,20,0) 45%,rgba(40,26,16,.42) 100%)";
+  box.append(wool, shade);
+
+  // ── the bands ── rows, top to bottom: wave 0–6, dots 8–13, flakes 15–37, checks 40–48
+  const ROWS = 49, FL = 23, cols = Math.ceil(W / cell) + 1;
+  const band = () => {
+    const c = document.createElement("canvas");
+    c.width = cols * px;
+    c.height = ROWS * px;
+    c.style.cssText = "position:absolute;left:0;width:" + cols * cell + "px;height:" + ROWS * cell + "px";
+    box.appendChild(c);
+    return c;
+  };
+  const upper = band(), lower = band();
+  const edge = Math.round((H * (phone ? 0.055 : 0.04)) / cell) * cell;
+  upper.style.top = edge + "px";
+  lower.style.bottom = edge + "px";
+  const still = document.createElement("canvas"); // wave, dots and checks
+  still.width = upper.width;
+  still.height = upper.height;
+  const flake = document.createElement("canvas"); // one snowflake, repeated
+  flake.width = FL * px;
+  flake.height = FL * px;
+  const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const ease = (v) => 1 - Math.pow(1 - clamp(v), 3);
+  const put = (x, img, c, r, a) => {
+    if (a <= 0.02) return;
+    x.globalAlpha = a > 1 ? 1 : a;
+    x.drawImage(img, c * px, r * px);
+  };
+  const seg = (x, y, ax, ay, bx, by) => {
+    const dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy));
+    return Math.hypot(x - ax - dx * t, y - ay - dy * t);
+  };
+  // six arms, each with two pairs of side branches
+  const flakeAt = (x, y, g) => {
+    const R = 10.6 * g;
+    if (R < 0.6) return 0;
+    let a = Math.atan2(x, -y);
+    const q = Math.hypot(x, y), k = Math.PI / 3;
+    a = Math.abs(a - Math.round(a / k) * k);
+    const u = q * Math.sin(a), v = q * Math.cos(a); // v along the arm, u beside it
+    const d = Math.min(
+      seg(u, v, 0, 0, 0, R) - 0.62,
+      seg(u, v, 0, R * 0.62, R * 0.27, R * 0.9) - 0.55,
+      seg(u, v, 0, R * 0.3, R * 0.27, R * 0.56) - 0.55,
+      q - R * 0.17
+    );
+    return clamp((0.42 - d) * 1.9);
+  };
+  const drawStill = (t) => {
+    const x = still.getContext("2d");
+    x.clearRect(0, 0, still.width, still.height);
+    const w = ease((t - 250) / 600), dots = (t - 750) / 800, chk = (t - 500) / 850;
+    for (let c = 0; c < cols; c++) {
+      // wave: a thin line that swells into a zigzag
+      const m = 3 + Math.sin((c / 11) * Math.PI * 2) * 1.5 * w, th = 0.5 + 1.25 * w;
+      if (t > 250) for (let r = 0; r < 7; r++) put(x, ACC, c, r, clamp(th + 0.5 - Math.abs(r - m)) * clamp((t - 250) / 120));
+      const at = c / cols;
+      // dots, knitted from left to right
+      const n = (c % 11) - 5, da = clamp((dots * 1.15 - (c - n) / cols) * 9);
+      if (da > 0) for (let r = 0; r < 6; r++) put(x, LIGHT, c, 8 + r, clamp(3.1 - Math.hypot(n, (r - 2.5) * 1.05)) * da);
+      // three rows of small checks
+      const ca = clamp((chk * 1.15 - at) * 9);
+      if (ca > 0 && c % 5 < 2) for (let k = 0; k < 3; k++) for (let r = 0; r < 2; r++) put(x, ACC, c, 40 + k * 3.5 + r, ca);
+    }
+  };
+  let from = 0, stop = false, done = false;
+  const paint = (now) => {
+    if (stop) return;
+    if (!from) from = now;
+    const t = now - from;
+    if (!done) {
+      drawStill(t);
+      done = t > 1900;
+    }
+    const g = ease((t - 850) / 800), drift = ((t / 1000) * 3.2) % FL;
+    const f = flake.getContext("2d");
+    f.clearRect(0, 0, flake.width, flake.height);
+    if (g > 0)
+      for (let r = 0; r < FL; r++)
+        for (let c = 0; c < FL; c++) {
+          const x = ((c + drift) % FL) - FL / 2 + 0.5;
+          put(f, LIGHT, c, r, flakeAt(x, r - 11, g));
+        }
+    [upper, lower].forEach((c) => {
+      const x = c.getContext("2d");
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.clearRect(0, 0, c.width, c.height);
+      if (c === lower) x.setTransform(1, 0, 0, -1, 0, c.height); // mirrored
+      x.drawImage(still, 0, 0);
+      for (let k = 0; k < c.width; k += flake.width) x.drawImage(flake, k, 15 * px);
+    });
+    requestAnimationFrame(paint);
+  };
+  requestAnimationFrame(paint);
+
+  // ── the handwriting ──
+  const NS = "http://www.w3.org/2000/svg";
+  const lines = phone ? XMAS.phone : XMAS.wide, LEAD = phone ? 1330 : 1420;
+  const svg = document.createElementNS(NS, "svg");
+  const pens = [];
+  // the letters are stored as points: run a smooth curve through them
+  const smooth = (pts) => {
+    let d = "M" + pts[0];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i - 1] || pts[i], b = pts[i], c = pts[i + 1], e = pts[i + 2] || c;
+      d += "C" + [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map((n) => n.toFixed(1)).join(" ");
+    }
+    return d;
+  };
+  let widest = 0;
+  const widths = lines.map((l) => [...l].reduce((w, c) => w + GLYPHS[c][0], 0));
+  widest = Math.max.apply(null, widths);
+  lines.forEach((l, row) => {
+    let x = (widest - widths[row]) / 2;
+    [...l].forEach((ch) => {
+      const [adv, d] = GLYPHS[ch];
+      if (!d) pens.push({ rest: 70 });
+      d.split("M").filter(Boolean).forEach((sub) => {
+        const pts = sub.split("L").map((q) => q.trim().split(" ").map(Number)).map((q) => [q[0] + x, q[1] + row * LEAD]);
+        if (pts.length < 2) return;
+        const el = document.createElementNS(NS, "path");
+        el.setAttribute("d", smooth(pts));
+        svg.appendChild(el);
+        pens.push({ el });
+      });
+      x += adv;
+    });
+    if (row < lines.length - 1) pens.push({ rest: 150 });
+  });
+  const box0 = [-120, -900, widest + 240, (lines.length - 1) * LEAD + 1330];
+  svg.setAttribute("viewBox", box0.join(" "));
+  const room = H - 2 * (edge + ROWS * cell); // free height between the bands
+  const wide = Math.min(W * (phone ? 0.84 : 0.66), (room * 0.86 * box0[2]) / box0[3], 860);
+  const thick = (phone ? 1.9 : 2.5) * (box0[2] / wide);
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", XMAS.light);
+  svg.setAttribute("stroke-width", thick.toFixed(1));
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.style.cssText = "position:absolute;left:50%;top:50%;width:" + wide + "px;transform:translate(-50%,-50%);overflow:visible";
+  box.appendChild(svg);
+  // one pen at an even pace: each stroke starts exactly where and when the last one ended
+  let ink = 0, rests = 0;
+  pens.forEach((p) => (p.el ? (ink += p.len = p.el.getTotalLength()) : (rests += p.rest)));
+  const pace = (XMAS.writeFor - rests) / ink;
+  let at = XMAS.writeFrom;
+  pens.forEach((p) => {
+    if (!p.el) return (at += p.rest);
+    const ms = p.len * pace, L = p.len + 1;
+    p.el.style.strokeDasharray = L + " " + (L + thick * 2);
+    p.el.animate([{ strokeDashoffset: L, opacity: 0 }, { strokeDashoffset: L, opacity: 1, offset: 0.001 }, { strokeDashoffset: 0, opacity: 1 }], {
+      duration: Math.max(ms, 16), delay: at, fill: "both", easing: "linear",
+    });
+    at += ms;
+  });
+
+  // the site's own snow falls in front while this plays, and simply carries on afterwards
+  const snow = document.getElementById("luve-snow");
+  if (snow) {
+    snow.style.zIndex = 10000000;
+    snow.classList.add("is-on");
+  }
+  window.addEventListener("luve:loader-done", () => {
+    stop = true;
+    box.remove();
+    if (snow) snow.style.zIndex = "";
+  }, { once: true });
+  return new Promise((ok) => setTimeout(ok, at + XMAS.hold));
+}
+
 function initSmartLoader() {
   const loader = document.querySelector(".page-loader");
   if (!loader) {
@@ -5546,6 +5797,16 @@ function initSmartLoader() {
 
   // --- Full Intro（首次載入）：slogan line-reveal ---
   const playFullIntro = () => {
+    if (xmasOn()) {
+      // 聖誕限定（26b）：播晒先入網站
+      try {
+        playXmasLoader(loader).then(playExitAnimation);
+        return;
+      } catch (e) {
+        console.warn("[xmas loader]", e); // 出事就照用原本嘅 loader
+        loader.querySelectorAll(".luve-xmas").forEach((x) => x.remove());
+      }
+    }
     if (spinner) gsap.set(spinner, { opacity: 1 });
 
     if (progressBar) {
@@ -11684,7 +11945,7 @@ initPopupHoverReveal({
 // =====================================================
 (function christmasSnow() {
   const ON = true;
-  const UNTIL = "2027-01-02T00:00:00+08:00"; // 落到 1 月 1 日晚
+  const UNTIL = "2027-01-02T00:00:00+08:00"; // 落到 1 月 1 日晚（聖誕 loader 26b 有自己嘅日期）
   if (!ON || Date.now() > Date.parse(UNTIL) || document.getElementById("luve-snow")) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const phone = innerWidth < 768;
