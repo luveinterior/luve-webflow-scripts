@@ -11505,10 +11505,10 @@ initPopupHoverReveal({
     ${W} .testimonials-project-size{width:auto;margin:0;font-size:var(--fz);line-height:var(--shut);color:#f0e8dd;white-space:nowrap;opacity:.86;transition:transform ${T}}
     ${W} .is-open .testimonials-project-name{transform:scale(1.45)}
     ${W} .is-open .testimonials-project-size{transform:translateX(var(--sx))}
-    ${W} .fp-static-content{display:block;position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);z-index:4;width:auto;pointer-events:none;opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}
+    ${W} .fp-static-content{display:flex;flex-direction:column;gap:0;align-items:flex-start;position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);z-index:4;width:auto;pointer-events:none;opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}
     ${W} .is-open .fp-static-content{opacity:1;transform:none;transition:opacity .5s ease .28s,transform .6s cubic-bezier(.22,1,.36,1) .28s}
     ${W} .fp-static-title{display:none}
-    ${W} .fp-style-label{display:block;margin:0;color:#f0e8dd;font-size:13px;font-weight:400;line-height:1.35}
+    ${W} .fp-style-label{display:block;order:-1;margin:0;color:#f0e8dd;font-size:13px;font-weight:400;line-height:1.35}
     ${W} .fp-static-text{display:none;margin:8px 0 0;color:#f0e8dd;opacity:.86;font-size:14px;line-height:1.45;width:auto;max-width:34rem}
     @media (min-width:768px){${W} .fp-static-text{display:block}${W} .fp-style-label{font-size:15px}}
     @media (prefers-reduced-motion:reduce){${W} *{transition:none!important}}`;
