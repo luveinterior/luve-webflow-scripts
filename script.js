@@ -11070,7 +11070,7 @@ initPopupHoverReveal({
     /* 提示氣泡：斜擺嘅玻璃對話框。外形連箭咀由 tipShape() 畫成一塊，用兩倍大細畫再縮一半，斜住都清晰 */
     .sr-mode-tip{pointer-events:none;background:none;padding:0;box-shadow:none;white-space:nowrap;visibility:hidden;transition:visibility 0s linear .6s}
     .sr-mode-tip.is-on{visibility:visible;transition:none}
-    .sr-tip-size{display:block;visibility:hidden;padding:13px 24px;height:14px}
+    .sr-tip-size{display:block;visibility:hidden;box-sizing:border-box;padding:0 24px;height:40px}
     .sr-tip-card{position:absolute;right:0;top:0;width:200%;height:200%;font-size:2em;transform-origin:100% 0;transform:scale(.5)}
     .sr-tip-tilt{position:absolute;inset:0;transform-origin:100% 50%;transform:perspective(840px) rotateY(70deg);transition:transform .55s ${io}}
     .is-on .sr-tip-tilt{transform:perspective(840px) rotateY(24deg) rotateX(5deg);transition:transform 1.1s ${io} .1s;animation:luve-sr-tilt 3.6s ${io} 1.2s infinite alternate}
