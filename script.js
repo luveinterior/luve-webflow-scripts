@@ -50,6 +50,8 @@
 // 46. Forms — Cloudflare Turnstile Fixes (all pages)
 // 47. GET IN TOUCH Panel — Buttons, Cursor, Step 04, Others, Loader
 // 51. Showroom Page — Day / Night, Room List, Visit
+// 52. Staging Preview — Showroom links
+// 53. Home Featured Projects — Opening Rows (tablet + phone)
 // 00. Page Transitions (Barba-style) — 喺最頂，包住成個 script（window.__luveRun）
 // 00a. Always the Latest Page (no Ctrl+Shift+R needed after a publish)
 // 00p. Password Page (Webflow Protected Page / 401) — cursor, CTA pill, inputs
@@ -11135,12 +11137,7 @@ initPopupHoverReveal({
     }
     .sr-mode-btn:focus-visible,.sr-index-link:focus-visible{outline:2px solid #b58c67;outline-offset:3px}
     .sr-map>.w-embed{position:absolute;inset:0}
-    .sr-map-frame{display:block;width:100%;height:100%;border:0;pointer-events:none;filter:grayscale(.45) sepia(.2) contrast(.95) brightness(1.04)}
-    .sr-map-pin{position:absolute;left:calc(50% + 15px);top:calc(50% - 26px);font:500 13px/1.12 Roboto,Arial,sans-serif;letter-spacing:.01em;color:#b3261e;white-space:nowrap;pointer-events:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff;filter:grayscale(.45) sepia(.2) contrast(.95) brightness(1.04)}
-    .sr-map-go{position:absolute;top:12px;right:12px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#795e49;color:#f0e8dd;transition:color .45s ease}
-    .sr-map-go::before{content:"";position:absolute;inset:-1px;border-radius:50%;background:#f0e8dd;clip-path:circle(0% at 50% 100%);transition:clip-path .55s ${io}}
-    .sr-map-go svg{position:relative;width:21px;height:21px}
-    @media (hover:hover){.sr-map-go:hover{color:#795e49}.sr-map-go:hover::before{clip-path:circle(75% at 50% 50%)}}
+    .sr-map-frame{display:block;width:100%;height:100%;border:0;filter:grayscale(.45) sepia(.2) contrast(.95) brightness(1.04)}
     .sr-reviews :is(.review-text,.review-name,.review-role,.review-counter,.review-prev,.review-next){color:var(${INK})}
     .sr-reviews .small-eyebrow-text{color:color-mix(in srgb,var(${INK}) 72%,transparent);justify-self:start}
     .sr-reviews .review-progress-bar{background-color:color-mix(in srgb,var(${INK}) 24%,transparent)}
@@ -11226,20 +11223,18 @@ initPopupHoverReveal({
       centreWord();
     };
     // Phones have no room for a separate hint: the switch itself opens to show the
-    // words for a few seconds. Once when the page opens, once more if the visitor
-    // comes back to the top without having tried it, never after the first switch.
+    // words and stays open until the first switch. Then it folds into the round button
+    // and never opens again, until the page is loaded again.
     const touch = window.matchMedia("(hover: none)").matches;
-    let shows = 0, foldT = 0;
+    let foldT = 0;
     const phoneHint = () => {
       clearTimeout(foldT);
-      const show = tipReady && !used && !on && shows < 2;
-      if (show) {
-        shows++;
+      const show = tipReady && !used;
+      if (show && !top.classList.contains("is-open")) {
         label.textContent = words[html.classList.contains("sr-night") ? "night" : "day"];
         const m = document.createRange();
         m.selectNodeContents(label);
         top.style.setProperty("--open-w", Math.ceil(m.getBoundingClientRect().width) + 18 + 46 + "px");
-        foldT = setTimeout(() => top.classList.remove("is-open"), 4200);
       }
       top.classList.toggle("is-open", show);
     };
@@ -11450,6 +11445,159 @@ initPopupHoverReveal({
       }
     );
   });
+})();
+
+// =====================================================
+// 52. Staging Preview — Showroom links
+// 功能：Designer 入面收埋咗嘅 "Showroom" 連結（side menu + footer），
+//       只喺 *.webflow.io（staging）顯示；luveinterior.com 就算 publish 咗都見唔到。
+//       正式公開時：喺 Designer 將兩個 .is-showroom-link 顯示返，再刪走呢段。
+// =====================================================
+(function showroomLinksOnStaging() {
+  if (!/\.webflow\.io$/.test(location.hostname) || document.getElementById("luve-staging-links")) return;
+  const st = document.createElement("style");
+  st.id = "luve-staging-links";
+  st.textContent =
+    ".footer-nav-link.is-showroom-link{position:relative!important;visibility:visible!important}" +
+    ".side-link.is-showroom-link{display:block!important}";
+  document.head.appendChild(st);
+})();
+
+// =====================================================
+// 53. Home Featured Projects — Opening Rows（平板 + 手機）
+// 功能：七個項目疊成一條條相；畫面停住，手指 scroll 到邊個，嗰條就展開。
+//       撳已展開嗰條 = 入項目；撳未展開嘅 = 先捲到嗰條打開佢。
+//       用返 Designer 原有 .fp-* 元素同 CMS 內容（名、sq. ft.、Style、簡介），冇複製。
+//       每條相一樣高、下面嗰條遮住上面嗰條，所以只係郁 transform，手機唔會窒。
+//       Desktop（有滑鼠、≥992px）完全唔行呢段。
+//   ★ 而家只喺 staging（*.webflow.io）行。批咗之後刪走 STAGING 嗰行就會正式生效。
+// =====================================================
+(function featuredRows() {
+  const wrap = document.querySelector(".featured-projects-wrapper");
+  const col = wrap && wrap.querySelector(".fp-content-col");
+  const list = col && col.querySelector(".fp-list");
+  if (!list) return;
+  if (!/\.webflow\.io$/.test(location.hostname)) return; // STAGING
+  const items = [...list.querySelectorAll(":scope > .fp-item")];
+  if (items.length < 2) return;
+
+  if (!document.getElementById("luve-fp-rows")) {
+    const T = ".8s cubic-bezier(.22,1,.36,1)";
+    const W = "html body .luve-fp";
+    const st = document.createElement("style");
+    st.id = "luve-fp-rows";
+    st.textContent = `
+    ${W} .fp-content-col{flex:none;align-self:stretch;width:100%;padding:0;height:calc(var(--h) + var(--run))}
+    ${W} .fp-row{align-items:stretch}
+    ${W} .fp-label-col{justify-content:center}
+    ${W} .fp-list{display:block;position:sticky;top:var(--top);height:var(--h);overflow:hidden}
+    ${W} .fp-item{display:block;position:absolute;left:0;top:0;width:100%;height:var(--open);margin:0;overflow:hidden;transform:translate3d(0,var(--y),0);transition:transform ${T};box-shadow:0 calc(var(--gap) * -1) 0 var(--bg);will-change:transform}
+    ${W} .fp-card{display:block;position:absolute;inset:0;height:100%;overflow:hidden;clip-path:none!important}
+    ${W} .fp-card .fp-img{display:block!important;position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;aspect-ratio:auto;object-fit:cover;filter:none!important;opacity:1!important;visibility:visible!important;clip-path:none!important;transform:translate3d(0,var(--iy),0)!important;transition:transform ${T}!important}
+    ${W} .fp-card .fp-hover-img{display:none!important}
+    ${W} .fp-card::before,${W} .fp-card::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;transition:opacity ${T}}
+    ${W} .fp-card::before{background:rgba(50,32,20,.5)}
+    ${W} .fp-card::after{background:linear-gradient(180deg,rgba(28,15,6,0) 38%,rgba(28,15,6,.74));opacity:0}
+    ${W} .is-open .fp-card::before{opacity:0}
+    ${W} .is-open .fp-card::after{opacity:1}
+    ${W} .project-info-row{display:flex!important;align-items:baseline;gap:10px;position:absolute;left:var(--pad);right:auto;top:0;z-index:3;width:max-content;height:var(--shut);padding:0;margin:0;color:#f0e8dd;opacity:1!important;visibility:visible!important;pointer-events:none;transform:translate3d(0,var(--ty),0)!important;transition:transform ${T}!important}
+    ${W} .testimonials-project-name{width:auto;margin:0;padding:0;font-size:var(--fs);line-height:var(--shut);color:#f0e8dd;white-space:nowrap;transform-origin:0 62%;transition:transform ${T}}
+    ${W} .testimonials-project-size{width:auto;margin:0;font-size:var(--fz);line-height:var(--shut);color:#f0e8dd;white-space:nowrap;opacity:.86;transition:transform ${T}}
+    ${W} .is-open .testimonials-project-name{transform:scale(1.45)}
+    ${W} .is-open .testimonials-project-size{transform:translateX(var(--sx))}
+    ${W} .fp-static-content{display:block;position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);z-index:4;width:auto;pointer-events:none;opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}
+    ${W} .is-open .fp-static-content{opacity:1;transform:none;transition:opacity .5s ease .28s,transform .6s cubic-bezier(.22,1,.36,1) .28s}
+    ${W} .fp-static-title{display:none}
+    ${W} .fp-style-label{display:block;margin:0;color:#f0e8dd;font-size:13px;line-height:1.35}
+    ${W} .fp-static-text{display:none;margin:8px 0 0;color:#f0e8dd;opacity:.86;font-size:14px;line-height:1.45;width:auto;max-width:34rem}
+    @media (min-width:768px){${W} .fp-static-text{display:block}${W} .fp-style-label{font-size:15px}}
+    @media (prefers-reduced-motion:reduce){${W} *{transition:none!important}}`;
+    document.head.appendChild(st);
+  }
+
+  const mq = window.matchMedia("(max-width: 991px)");
+  const active = () => mq.matches || !!(window.__luveTouchWide && window.__luveTouchWide());
+  const n = items.length;
+  const names = items.map((i) => i.querySelector(".testimonials-project-name"));
+  const caps = items.map((i) => i.querySelector(".fp-static-content"));
+  let cur = 0, m = null;
+
+  const draw = () => {
+    let y = 0;
+    items.forEach((it, i) => {
+      const open = i === cur;
+      it.classList.toggle("is-open", open);
+      it.style.setProperty("--y", y + "px");
+      it.style.setProperty("--iy", open ? "0px" : -(m.open - m.shut) / 2 + "px");
+      it.style.setProperty("--ty", open ? m.open - m.pad - caps[i].offsetHeight - m.shut + 4 + "px" : "0px");
+      y += (open ? m.open : m.shut) + m.gap;
+    });
+  };
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+  let wasW = 0;
+  const measure = () => {
+    const on = active();
+    wrap.classList.toggle("luve-fp", on);
+    if (!on) { m = null; return; }
+    document.body.appendChild(probe);
+    const vh = probe.offsetHeight;
+    probe.remove();
+    const phone = innerWidth < 768;
+    const gap = phone ? 4 : 6, pad = phone ? 14 : 22, nav = phone ? 84 : 100;
+    const w = list.offsetWidth;
+    const room = vh - nav - (phone ? 16 : 40);
+    let shut = phone ? 46 : 68;
+    let open = room - (n - 1) * (shut + gap);
+    if (open < 190) { shut = 38; open = Math.max(150, room - (n - 1) * (shut + gap)); }
+    open = Math.round(Math.min(open, w * (phone ? 1 : 0.72)));
+    const h = open + (n - 1) * (shut + gap);
+    const top = Math.round(nav + Math.max(0, (room - h) / 2));
+    m = { gap, pad, shut, open, h, top, run: n * (phone ? 105 : 130) };
+    const v = { "--gap": gap, "--pad": pad, "--shut": shut, "--open": open, "--h": h, "--top": top, "--run": m.run, "--fs": phone ? 19 : 25, "--fz": phone ? 12 : 14 };
+    Object.keys(v).forEach((k) => wrap.style.setProperty(k, v[k] + "px"));
+    let bg = "", e = wrap;
+    while (e && (!bg || bg === "rgba(0, 0, 0, 0)")) { bg = getComputedStyle(e).backgroundColor; e = e.parentElement; }
+    wrap.style.setProperty("--bg", bg);
+    items.forEach((it, i) => it.style.setProperty("--sx", Math.round(names[i].offsetWidth * 0.45) + "px"));
+    draw();
+  };
+  const start = () => col.getBoundingClientRect().top + window.scrollY - m.top; // where the rows stop
+  const sync = () => {
+    if (!m) return;
+    const i = Math.max(0, Math.min(n - 1, Math.floor(((window.scrollY - start()) / m.run) * n)));
+    if (i !== cur) { cur = i; draw(); }
+  };
+  const goTo = (i) => {
+    const y = start() + (m.run * (i + 0.5)) / n;
+    if (window.lenis) window.lenis.scrollTo(y, { duration: 0.9, force: true });
+    else window.scrollTo({ top: y, behavior: "smooth" });
+  };
+  list.addEventListener("click", (e) => {
+    if (!m) return;
+    const i = items.indexOf(e.target.closest(".fp-item"));
+    if (i < 0 || i === cur) return;
+    e.preventDefault();
+    e.stopPropagation();
+    goTo(i);
+  }, true);
+  items.forEach((it, i) => it.querySelector(".fp-card").addEventListener("focus", (e) => {
+    if (m && i !== cur && e.target.matches(":focus-visible")) goTo(i);
+  }));
+
+  measure();
+  sync();
+  wasW = innerWidth;
+  const redo = () => { measure(); sync(); if (window.ScrollTrigger) ScrollTrigger.refresh(); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); sync(); });
+  window.addEventListener("scroll", sync, { passive: true });
+  // phones: the address bar only changes the height, and svh already allows for it
+  window.addEventListener("resize", () => {
+    if (innerWidth === wasW && window.__LUVE_TOUCH__) return;
+    wasW = innerWidth;
+    redo();
+  });
+  if (window.ScrollTrigger) ScrollTrigger.refresh();
 })();
 
 }; // end window.__luveRun

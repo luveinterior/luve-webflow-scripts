@@ -7,3 +7,5 @@ html,body{background:#e6d9cc;overscroll-behavior:none}.lc-page{display:flex;alig
 .lc-panel .t-map .t-mapgo:active{color:#795e49}.lc-panel .t-map .t-mapgo:active::before{clip-path:circle(75% at 50% 50%)}
 /* phones: the icon replaces the "Open in Google Maps" pill that sat on the map */
 @media (max-width:767px){.lc-panel .t-in.has-map .tg{display:none!important}.lc-panel .t-map .t-mapgo{top:8px;right:8px;width:34px;height:34px}.lc-panel .t-map .t-mapgo svg{width:17px;height:17px}}
+/* interactive Google map with its own controls */
+.lc-panel .t-map.is-live iframe{pointer-events:auto}
