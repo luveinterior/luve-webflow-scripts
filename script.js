@@ -11105,6 +11105,8 @@ initPopupHoverReveal({
     [data-tip=bubbles].is-below .sr-tip-card{transform-origin:calc(100% - var(--tail,40px)) -20px}
     [data-tip=bubbles].is-below i:first-of-type{top:-18px;left:auto;right:calc(var(--tail,40px) - 4px);width:13px;height:13px}
     [data-tip=bubbles].is-below i:last-of-type{top:-29px;left:auto;right:calc(var(--tail,40px) - 6px);width:7px;height:7px}
+    .sr-mode-tip.is-nav{z-index:9999}
+    .sr-mode-tip.is-nav :is(.sr-tip-card,i){background:linear-gradient(118deg,rgba(255,250,243,.24),rgba(240,232,221,0) 50%,rgba(240,232,221,.12)),rgba(106,80,61,.92)}
     .sr-statement :is(.u-text-display,.intro-luve){color:var(${INK})!important}
     .body-showroom .anchor-scroll .anchor-arrow{color:var(${INK})}
     @media (max-width:767px){
@@ -11197,6 +11199,7 @@ initPopupHoverReveal({
       const below = sw !== top || W < 1200;
       const plate = tip.dataset.tip === "plate";
       tip.classList.toggle("is-below", below);
+      tip.classList.toggle("is-nav", sw !== top); // on the plain page colour, so a deeper brown glass
       tip.style.left = "auto";
       if (below) {
         const edge = Math.max(16, W - r.right - 24);
