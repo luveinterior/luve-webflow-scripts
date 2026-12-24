@@ -5452,7 +5452,7 @@ const LUVE_EASE = {
 // =====================================================
 // 26b. Christmas Loader — 聖誕限定載入動畫（原本嗰個喺下面，冇刪、冇改）
 // 功能：毛冷針織圖案（波浪、圓點、雪花、方格）喺上下織出嚟，雪花慢慢橫移；
-//       中間先淡入淡出 "Wish you a / Merry Christmas"（字體、字距跟聖誕 IG Story），
+//       中間先淡入淡出 "Wishing you and your loved ones a / Merry Christmas"（字體、字距跟聖誕 IG Story），
 //       再淡入 "For spirits who LUVÉ design"（樣式直接讀返原本 loader 嗰句 .intro-subtitle-heading）。
 //       一定播晒先入網站，同真正載入速度無關。
 //   ★ 改字 / 速度 / 顏色：改 XMAS 呢段。
@@ -5461,14 +5461,15 @@ const LUVE_EASE = {
 const XMAS = {
   ON: true,
   UNTIL: "2027-01-02T00:00:00+08:00",
-  small: "Wish you a", // 細字（自動大楷）
+  small: "Wishing you and your loved ones a", // 細字（自動大楷）
   big: "Merry Christmas",
-  ground: "#795e49", // Brand Dark
-  light: "#f0e8dd", // Brand Light：雪花、圓點、字
-  accent: "#cfbea6", // Brand Middle：波浪、方格
+  ground: "#f0e8dd", // Brand Light：毛冷底色
+  ink: "#795e49", // Brand Dark：雪花、圓點、細字、slogan
+  accent: "#c3ad90", // Brand Middle 深少少：波浪、方格
+  red: "#962a2f", // Merry Christmas（同 IG Story 一樣）
   textFrom: 700, // 幾時開始出字（毫秒）
   fade: 550, // 每次淡入 / 淡出用幾耐
-  greet: 1000, // Merry Christmas 停幾耐
+  greet: 1300, // Merry Christmas 停幾耐
   slogan: 700, // slogan 停幾耐
 };
 const xmasOn = () =>
@@ -5513,21 +5514,21 @@ function playXmasLoader(loader) {
     });
     return c;
   };
-  const LIGHT = stitch(XMAS.light, "rgba(90,66,48,.28)"), ACC = stitch(XMAS.accent, "rgba(90,66,48,.3)");
+  const LIGHT = stitch(XMAS.ink, "rgba(240,232,221,.3)"), ACC = stitch(XMAS.accent, "rgba(240,232,221,.35)");
 
   // plain knitting behind everything
   const tile = document.createElement("canvas");
   tile.width = tile.height = px;
   const tx = tile.getContext("2d");
-  tx.fillStyle = "rgba(52,36,24,.34)";
+  tx.fillStyle = "rgba(121,94,73,.2)";
   tx.fillRect(0, 0, px, px);
-  tx.drawImage(stitch(XMAS.ground, "rgba(255,240,222,.05)"), 0, 0);
+  tx.drawImage(stitch(XMAS.ground, "rgba(255,252,247,.55)"), 0, 0);
   const wool = document.createElement("div");
   wool.style.cssText =
     "position:absolute;inset:0;background:url(" + tile.toDataURL() + ") 0 0/" + cell + "px " + cell + "px";
   const shade = document.createElement("div");
   shade.style.cssText =
-    "position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,236,214,.07),rgba(48,32,20,0) 45%,rgba(40,26,16,.42) 100%)";
+    "position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,252,247,.35),rgba(255,252,247,0) 50%,rgba(121,94,73,.13) 100%)";
   box.append(wool, shade);
 
   // ── the bands ── rows, top to bottom: wave 0–6, dots 8–13, flakes 15–37, checks 40–48
@@ -5629,7 +5630,7 @@ function playXmasLoader(loader) {
   const words = () => {
     const d = document.createElement("div");
     d.style.cssText =
-      "position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;white-space:nowrap;opacity:0;color:" + XMAS.light;
+      "position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;white-space:nowrap;opacity:0;color:" + XMAS.ink;
     box.appendChild(d);
     return d;
   };
@@ -5641,12 +5642,12 @@ function playXmasLoader(loader) {
     return p;
   };
   // same faces, tracking and proportions as the Christmas story
-  const greeting = words(), size = Math.min(W * 0.112, room * 0.4, 104);
+  const greeting = words(), size = Math.min(W * (phone ? 0.128 : 0.112), room * 0.4, 104);
   line(greeting, XMAS.small,
-    'font-family:var(--_typography---text-large-font-family,"Helvetica Neue"),Arial,sans-serif;font-weight:500;text-transform:uppercase;line-height:1;letter-spacing:.24em;margin-right:-.24em;font-size:' +
-      Math.max(size * 0.237, 11).toFixed(1) + "px");
+    'font-family:var(--_typography---text-large-font-family,"Helvetica Neue"),Arial,sans-serif;font-weight:500;text-transform:uppercase;line-height:1;letter-spacing:.16em;margin-right:-.16em;font-size:' +
+      Math.max(size * 0.2, 10.5).toFixed(1) + "px");
   line(greeting, XMAS.big,
-    'font-family:"Bauer Bodoni",Didot,serif;font-weight:400;line-height:1.2;letter-spacing:-.03em;margin-top:.09em;font-size:' + size.toFixed(1) + "px");
+    'color:' + XMAS.red + ';font-family:"Bauer Bodoni",Didot,serif;font-weight:400;line-height:1.2;letter-spacing:-.03em;margin-top:.09em;font-size:' + size.toFixed(1) + "px");
   // the slogan copies whatever style the usual loader has
   const slogan = words(), said = loader.querySelector(".intro-subtitle-heading");
   const like = (to, from) => {
@@ -11264,6 +11265,7 @@ initPopupHoverReveal({
 //       落咗去：script 複製一粒淨係得 icon 嘅，喺 GET IN TOUCH 左邊，同兩粒掣一齊升上嚟
 //       手機：得一粒圓掣，長期喺右下角，返頂掣喺佢上面淡入（日頭見到月亮、夜晚見到太陽），提示字喺粒掣入面打開
 //   - 空間列表：hover 變色同 Profile 嘅 Services 一樣；click 用 ease in out 捲落去對應空間
+//       手機 / 平板：撳房名 = 換相 + 嗰個空間嘅簡介；再撳一次、或者撳張相 = 落去嗰個空間
 //   - 相片：入場由下揭開；hover 慢慢放大
 //   - GET IN TOUCH（data-sr-enquire）：打開 enquiry panel
 // =====================================================
@@ -11300,21 +11302,29 @@ initPopupHoverReveal({
     /* 相排成一條「菲林」，換房時一齊推上 / 推落（同 Profile 嘅 Services 一樣） */
     .sr-index-photos{overflow:hidden}
     html body .sr-index-img{opacity:1;padding-bottom:0;transform:translate3d(0,calc((var(--n) - var(--on,0)) * 100%),0);transition:transform .6s cubic-bezier(.215,.61,.355,1)}
-    /* 手機 / 平板：畫面停住，scroll 帶住房名逐個亮起 */
-    .sr-index.is-pinned .sr-index-link{opacity:.3;transition:opacity .4s ease;-webkit-tap-highlight-color:transparent}
-    .sr-index.is-pinned .sr-index-link.is-on{opacity:1}
-    html body .sr-index.is-pinned{grid-template-rows:calc(var(--ih) + var(--irun))}
-    html body .sr-index.is-pinned :is(.sr-index-left,.sr-index-photos){position:sticky;top:var(--itop);height:var(--ih);min-height:0;align-self:start}
-    @media (min-width:768px) and (max-width:991px){html body .sr-index.is-pinned{grid-template-columns:minmax(0,.82fr) minmax(0,1fr)}}
+    /* 手機 / 平板：撳房名換相；scroll 唔會改變任何嘢。相會黐住頂，撳最底嗰個房都見到相 */
+    .sr-index.is-tap .sr-index-link{opacity:.3;transition:opacity .4s ease;-webkit-tap-highlight-color:transparent}
+    .sr-index.is-tap .sr-index-link.is-on{opacity:1}
+    html body .sr-index.is-tap .sr-index-photos{display:block;position:sticky;top:var(--itop);height:var(--ih);min-height:0;align-self:start;z-index:1}
+    html body .sr-index.is-tap .sr-index-left{min-height:var(--ih)}
+    @media (min-width:768px) and (max-width:991px){html body .sr-index.is-tap{grid-template-columns:minmax(0,.82fr) minmax(0,1fr)}}
     @media (max-width:767px){
-      html body .sr-index.is-pinned{display:flex;flex-direction:column}
-      html body .sr-index.is-pinned::after{content:"";order:3;flex:none;height:var(--irun)}
-      html body .sr-index.is-pinned .sr-index-left{display:contents}
-      .sr-index.is-pinned .sr-intro{margin-bottom:48px}
-      html body .sr-index.is-pinned .sr-index-photos{display:block;order:1;flex:none;width:100%;height:var(--iph);margin-bottom:calc(var(--ilist) + 22px)}
-      html body .sr-index.is-pinned .sr-index-list{order:2;flex:none;position:sticky;top:calc(var(--itop) + var(--iph) + 22px);margin-top:calc(var(--ilist) * -1);height:var(--ilist)}
-      .sr-index.is-pinned .sr-index-link{font-size:var(--ifs);line-height:var(--ilh)}
+      html body .sr-index.is-tap{display:flex;flex-direction:column}
+      html body .sr-index.is-tap .sr-index-left{display:contents}
+      .sr-index.is-tap .sr-intro{margin-bottom:40px}
+      html body .sr-index.is-tap .sr-index-photos{order:1;flex:none;width:100%;margin-bottom:22px}
+      html body .sr-index.is-tap .sr-index-list{order:2}
+      .sr-index.is-tap .sr-index-link{width:100%}
     }
+    /* 相上面嘅簡介 + 圓掣：撳張相 = 落去嗰個空間 */
+    .sr-index-go{display:none;position:absolute;inset:0;z-index:2;width:100%;margin:0;padding:0;border:0;background:linear-gradient(to top,rgba(34,24,17,.72),rgba(34,24,17,.34) 26%,rgba(34,24,17,0) 52%);color:#f0e8dd;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .is-tap .sr-index-go{display:block}
+    .sr-index-cap{position:absolute;left:18px;right:78px;bottom:18px;min-height:44px;display:flex;align-items:center;font-size:15px;line-height:1.4;opacity:0;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease}
+    .sr-index-cap.is-on{opacity:1;transform:none;transition:opacity .5s ease .25s,transform .6s ${out} .25s}
+    .sr-index-go i{position:absolute;right:16px;bottom:18px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:rgba(30,32,34,.42);-webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75)}
+    .sr-index-go i svg{display:block;width:16px;height:16px}
+    .sr-index-go:focus-visible{outline:2px solid #b58c67;outline-offset:3px}
+    @media (min-width:768px){.sr-index-cap{left:26px;right:96px;bottom:26px;font-size:17px}.sr-index-go i{right:26px;bottom:26px}}
     .sr-room-photos{scroll-snap-type:x mandatory;scroll-padding-inline:7vw;scrollbar-width:none}
     @media (max-width:479px){.sr-room-photos{scroll-padding-inline:5vw}}
     .sr-photo{scroll-snap-align:start}
@@ -11635,7 +11645,8 @@ initPopupHoverReveal({
   const links = [...main.querySelectorAll(".sr-index-link")];
   const pics = [...main.querySelectorAll(".sr-index-img")];
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  let ready = false, roomOn = 0;
+  let ready = false, roomOn = 0, tap = false;
+  const caps = [];
   pics.forEach((p, n) => p.style.setProperty("--n", n));
   const show = (i) => {
     links.forEach((l, n) => l.classList.toggle("is-on", n === i));
@@ -11646,81 +11657,96 @@ initPopupHoverReveal({
       gsap.to(links[i], { opacity: 1, ...t });
     }
     pics.forEach((p) => p.style.setProperty("--on", i));
+    caps.forEach((c, n) => c.classList.toggle("is-on", n === i));
     roomOn = i;
   };
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const roomOf = (l) => document.getElementById((l.getAttribute("href") || "").split("#")[1]);
+  const goTo = (target) => {
+    const top = target.getBoundingClientRect().top + window.scrollY - (window.innerWidth < 768 ? 104 : 132);
+    const dist = Math.abs(top - window.scrollY);
+    const duration = Math.min(2.4, Math.max(1.2, 1 + dist / 4000));
+    if (still) window.scrollTo(0, top);
+    else if (window.lenis) window.lenis.scrollTo(top, { duration, easing: easeInOut, force: true });
+    else {
+      const from = window.scrollY, o = { p: 0 };
+      gsap.to(o, { p: 1, duration, ease: "power2.inOut", onUpdate: () => window.scrollTo(0, from + (top - from) * o.p) });
+    }
+  };
   links.forEach((l, i) => {
     if (canHover) l.addEventListener("mouseenter", () => show(i));
     l.addEventListener("focus", () => l.matches(":focus-visible") && show(i));
     l.addEventListener("click", (e) => {
-      const target = document.getElementById((l.getAttribute("href") || "").split("#")[1]);
+      const target = roomOf(l);
       if (!target) return;
       e.preventDefault();
       e.stopPropagation();
-      const top = target.getBoundingClientRect().top + window.scrollY - (window.innerWidth < 768 ? 104 : 132);
-      const dist = Math.abs(top - window.scrollY);
-      const duration = Math.min(2.4, Math.max(1.2, 1 + dist / 4000));
-      if (still) window.scrollTo(0, top);
-      else if (window.lenis) window.lenis.scrollTo(top, { duration, easing: easeInOut, force: true });
-      else {
-        const from = window.scrollY, o = { p: 0 };
-        gsap.to(o, { p: 1, duration, ease: "power2.inOut", onUpdate: () => window.scrollTo(0, from + (top - from) * o.p) });
-      }
+      if (tap && i !== roomOn) return show(i); // first tap shows the room, second tap goes there
+      goTo(target);
     });
   });
   show(0);
   ready = true;
 
-  // Phones and tablets have no hover: the section holds still while the page scrolls past
-  // it, and the scroll walks through the rooms. Everything that holds still is plain CSS
-  // (position: sticky), so nothing shakes on iPhone.
+  // Phones and tablets have no hover: tapping a name changes the photo, and scrolling never
+  // does. The photo stays under the nav (plain position: sticky) while the names pass, so it
+  // is always in view when a name is tapped. It carries the room's own line (read from the
+  // room below, so there is one place to edit it); tapping the photo goes to that room.
   const index = main.querySelector(".sr-index");
-  const intro = index && index.querySelector(".sr-intro");
-  if (index && links.length > 1) {
-    let pin = null, lastW = 0;
+  const frame = index && index.querySelector(".sr-index-photos");
+  if (frame && links.length > 1) {
+    const go = document.createElement("button");
+    go.type = "button";
+    go.className = "sr-index-go";
+    go.innerHTML =
+      '<i aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9"/></svg></i>';
+    links.forEach((l) => {
+      const room = roomOf(l), text = room && room.querySelector(".sr-room-text");
+      const c = document.createElement("span");
+      c.className = "sr-index-cap";
+      // the line may already be split into rows for its own animation
+      const rows = text ? [...text.children] : [];
+      c.textContent = (rows.length ? rows.map((x) => x.textContent.trim()).join(" ") : text ? text.textContent : "").replace(/\s+/g, " ").trim();
+      go.appendChild(c);
+      caps.push(c);
+    });
+    go.addEventListener("click", () => {
+      const room = roomOf(links[roomOn]);
+      if (room) goTo(room);
+    });
+    frame.appendChild(go);
+    const label = () => go.setAttribute("aria-label", "See " + links[roomOn].textContent.trim());
+    links.forEach((l) => l.addEventListener("click", label));
+    let lastW = 0;
     const layout = () => {
-      const phone = innerWidth < 768;
-      const on = innerWidth < 992 || !canHover;
-      index.classList.toggle("is-pinned", on);
-      pin = null;
-      if (!on) return;
+      tap = innerWidth < 992 || !canHover;
+      index.classList.toggle("is-tap", tap);
+      if (!tap) return;
       const probe = document.createElement("div");
       probe.style.cssText = "position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
       document.body.appendChild(probe);
       const vh = probe.offsetHeight;
       probe.remove();
-      const n = links.length, set = (k, v) => index.style.setProperty(k, v + "px");
-      const cs = getComputedStyle(index), padT = parseFloat(cs.paddingTop);
+      const set = (k, v) => index.style.setProperty(k, Math.round(v) + "px");
+      const cs = getComputedStyle(index);
       const inner = index.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      const run = n * (phone ? 95 : 120);
-      set("--irun", run);
-      if (phone) {
-        const top = 84, room = vh - top - 22 - 24;
-        const lh = Math.max(34, Math.min(47, Math.floor((room - Math.min(inner * 0.8, room * 0.5)) / n)));
-        const list = lh * n, ph = Math.round(Math.min(room - list, inner * 1.1));
-        set("--itop", top); set("--ilh", lh); set("--ifs", lh * 0.79); set("--ilist", list); set("--iph", ph);
-        pin = { run, n, from: () => intro.getBoundingClientRect().bottom + window.scrollY + 48 - top };
+      if (innerWidth < 768) {
+        set("--itop", 92);
+        set("--ih", Math.min(inner * 0.92, Math.max(vh * 0.42, 220)));
       } else {
-        const h = Math.round(Math.min(vh - 100 - 60, Math.max(inner * 0.92, 520)));
-        const top = Math.round(100 + Math.max(0, (vh - 160 - h) / 2));
-        set("--itop", top); set("--ih", h);
-        pin = { run, n, from: () => index.getBoundingClientRect().top + window.scrollY + padT - top };
+        const h = Math.min(vh - 160, Math.max(inner * 0.92, 520));
+        set("--itop", 100 + Math.max(0, (vh - 160 - h) / 2));
+        set("--ih", h);
       }
     };
-    const walk = () => {
-      if (!pin) return;
-      const i = Math.max(0, Math.min(pin.n - 1, Math.floor(((window.scrollY - pin.from()) / pin.run) * pin.n)));
-      if (i !== roomOn) show(i);
-    };
     layout();
-    walk();
+    show(0);
+    label();
     lastW = innerWidth;
-    window.addEventListener("scroll", walk, { passive: true });
     window.addEventListener("resize", () => {
-      if (innerWidth === lastW) return;
+      if (innerWidth === lastW) return; // the iPhone address bar only changes the height
       lastW = innerWidth;
       layout();
-      walk();
       if (window.ScrollTrigger) ScrollTrigger.refresh();
     });
   }
