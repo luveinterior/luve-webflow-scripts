@@ -11314,7 +11314,7 @@ initPopupHoverReveal({
     .sr-row{position:absolute;left:0;top:0;width:100%;height:var(--open);transform:translate3d(0,var(--y),0)}
     .sr-row::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--gap);background:var(${BG})}
     .sr-row-main{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#5d4a3b;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none}
-    .sr-row-main img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transform:translate3d(0,var(--iy),0)}
+    .sr-row-main img{position:absolute;inset:0;width:100%;height:100%;max-width:none;padding:0;object-fit:cover;transform:translate3d(0,var(--iy),0)}
     .sr-row-main::before,.sr-row-main::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
     .sr-row-main::before{background:rgba(50,32,20,.46)}
     .sr-row-main::after{background:linear-gradient(180deg,rgba(28,15,6,.58),rgba(28,15,6,0) 44%,rgba(28,15,6,0) 74%,rgba(28,15,6,.3));opacity:0}
