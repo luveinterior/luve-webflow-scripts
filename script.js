@@ -5644,8 +5644,8 @@ function playXmasLoader(loader) {
   // same faces, tracking and proportions as the Christmas story
   const greeting = words(), size = Math.min(W * (phone ? 0.128 : 0.112), room * 0.4, 104);
   line(greeting, XMAS.small,
-    'font-family:var(--_typography---text-large-font-family,"Helvetica Neue"),Arial,sans-serif;font-weight:500;text-transform:uppercase;line-height:1;letter-spacing:.16em;margin-right:-.16em;font-size:' +
-      Math.max(size * 0.2, 10.5).toFixed(1) + "px");
+    'font-family:"Bauer Bodoni",Didot,serif;font-weight:400;text-transform:uppercase;line-height:1;letter-spacing:.1em;margin-right:-.1em;font-size:' +
+      Math.max(size * 0.255, 11).toFixed(1) + "px");
   line(greeting, XMAS.big,
     'color:' + XMAS.red + ';font-family:"Bauer Bodoni",Didot,serif;font-weight:400;line-height:1.2;letter-spacing:-.03em;margin-top:.09em;font-size:' + size.toFixed(1) + "px");
   // the slogan copies whatever style the usual loader has
