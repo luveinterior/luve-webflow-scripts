@@ -5715,7 +5715,7 @@ function initSmartLoader() {
   loader.style.animation = "none";
 
   // 手機 / 平板：loader 遮住成個畫面期間唔俾 scroll（網址列一縮，動畫就會走位）。
-  // 主要靠 Designer 入面 .page-loader 嘅 touch-action: none，呢度係舊機同 iPad 觸控板嘅保險。
+  // 主要靠 Footer Code 0a 嘅 touch-action: none，呢度係舊機同 iPad 觸控板嘅保險。
   // 只係擋住落喺 loader 身上嘅手勢，loader 一收就自動冇咗，唔會鎖死個網頁
   if (window.matchMedia("(max-width: 991px), (hover: none), (any-pointer: coarse)").matches) {
     const hold = (e) => {
