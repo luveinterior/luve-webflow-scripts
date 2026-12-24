@@ -5681,6 +5681,7 @@ function playXmasLoader(loader) {
     await show(greeting, true);
     await wait(XMAS.greet);
     await show(greeting, false);
+    greeting.style.display = "none"; // if the screen was paused halfway, never both lines at once
     await show(slogan, true);
     await wait(XMAS.slogan);
   };
