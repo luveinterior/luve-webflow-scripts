@@ -11863,13 +11863,11 @@ initPopupHoverReveal({
 //       用返 Designer 原有 .fp-* 元素同 CMS 內容，冇複製。
 //       每條相都係原本咁高、下面嗰條遮住上面嗰條，所以條相本身只係郁 transform。
 //       Desktop（有滑鼠、≥992px）完全唔行呢段。
-//   ★ 而家只喺 staging（*.webflow.io）行。批咗之後刪走 STAGING 嗰行就會正式生效。
 // =====================================================
 (function featuredRows() {
   const wrap = document.querySelector(".featured-projects-wrapper");
   const list = wrap && wrap.querySelector(".fp-content-col .fp-list");
   if (!list) return;
-  if (!/\.webflow\.io$/.test(location.hostname)) return; // STAGING
   const items = [...list.querySelectorAll(":scope > .fp-item")];
   if (items.length < 2) return;
   const DUR = 0.8;
