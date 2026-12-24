@@ -5456,7 +5456,7 @@ const LUVE_EASE = {
 //       一定播晒先入網站，同真正載入速度無關。
 //   ★ 改字 / 速度 / 顏色：改 XMAS 呢段。改字只可以用 GLYPHS 入面有嘅字母。
 //   ★ UNTIL（香港時間）之後自動用返原本嘅 loader；想即刻用返：ON 改做 false。
-//   字母筆順：EMS Allure / EMS Felix（SIL Open Font License）
+//   字母筆順：由 Waterfall 字體轉出嚟（SIL Open Font License）
 // =====================================================
 const XMAS = {
   ON: true,
@@ -5466,6 +5466,7 @@ const XMAS = {
   ground: "#795e49", // Brand Dark
   light: "#f0e8dd", // Brand Light：雪花、圓點、字
   accent: "#cfbea6", // Brand Middle：波浪、方格
+  brandLuve: true, // true：LUVÉ 用返 logo 字形；false：LUVÉ 都係手寫
   writeFrom: 1250, // 幾時開始寫（毫秒）
   writeFor: 4000, // 寫晒兩句用幾耐
   hold: 900, // 寫完停幾耐
@@ -5478,7 +5479,11 @@ const xmasOn = () =>
   !!Element.prototype.animate;
 
 function playXmasLoader(loader) {
-  const GLYPHS = {"C":[690,"M296 -362L403 -372L526 -441L617 -526L658 -608L639 -680L564 -712L375 -662L249 -576L110 -419L41 -280L13 -132L60 -25L189 32L346 16L476 -35L595 -113L668 -189"],"F":[624,"M517 -576L435 -551L369 -479L331 -384L277 -296L217 -170L164 -76L158 -25L176 0L224 -9L252 -47L268 -66M72 -372L25 -403L-6 -476L44 -589L145 -652L346 -690L513 -674L630 -658L709 -658L791 -655L828 -677L813 -680L740 -605L718 -554L721 -507M230 -309L195 -287L570 -331"],"L":[560,"M519 -716L438 -755L360 -737L279 -670L236 -592L197 -292L177 -141L151 -95L64 -14L116 -35L194 -25L292 39L405 120L529 177L620 180L674 131"],"M":[1351,"M224 -536L302 -570L343 -605L378 -646L406 -693L428 -699L365 -529L287 -315L205 -148L129 -19L63 41L0 60L-38 16L-19 -47L94 -186L249 -356L447 -542L570 -614L649 -633L721 -605L756 -513L740 -315L721 -189L687 -76L712 -82L784 -198L961 -463L1036 -570L1106 -621L1156 -614L1175 -589L1188 -539L1150 -428L1112 -350L1068 -255L1046 -180L1046 -101L1084 -22L1181 -38L1285 -129L1320 -183"],"U":[820,"M39 -448L39 -543L74 -632L138 -709L197 -737L335 -741L392 -745L374 -737L328 -592L297 -353L276 -159L300 -60L338 -28L399 -28L466 -71L540 -177L589 -261L635 -346L653 -377L724 -727L745 -745L724 -724L638 -318L625 -166L635 -92L670 -39L706 -32L752 -28L794 -71"],"V":[700,"M18 -448L32 -550L78 -656L156 -716L240 -741L314 -730L353 -660L381 -543L392 -405L395 -268L399 -141L392 -25L479 -184L582 -374L691 -592L737 -706L720 -734L645 -734"],"W":[1206,"M69 -444L35 -476L9 -545L47 -614L145 -662L265 -680L391 -677L460 -665L488 -652M416 -709L387 -592L328 -501L220 -353L135 -217L91 -145L54 -66L41 -6L47 38L63 57L98 66L148 60L233 28L328 -28L394 -85L495 -167L586 -268L684 -394L712 -469L721 -529L712 -586L677 -570L665 -507L668 -416L662 -299L687 -176L731 -91L788 -41L876 -3L939 -13L986 -32L1052 -126L1096 -224L1118 -324L1128 -387L1115 -517L1084 -598L1017 -649L945 -668L898 -662L876 -643"],"a":[526,"M495 -183L457 -132L406 -79L331 -32L271 -19L243 -63L255 -142L296 -274L277 -243L176 -145L69 -57L-19 -19L-63 -66L-57 -154L35 -261L148 -331L230 -356L312 -356L324 -343"],"d":[381,"M328 -312L302 -356L258 -369L151 -334L47 -265L-38 -176L-63 -107L-57 -50L13 -16L79 -63L176 -148L277 -252L387 -334L532 -457L668 -592L693 -668L690 -709L639 -721L561 -684L510 -633L441 -523L387 -425L293 -217L246 -66L233 44L258 98L302 113L340 101"],"e":[346,"M66 -170L148 -211L217 -249L252 -306L239 -350L180 -356L63 -287L16 -252L-35 -192L-66 -139L-72 -88L-50 -44L32 -9L170 -44L214 -82L277 -135L315 -183"],"g":[469,"M306 -350L195 -353L69 -287L-16 -205L-57 -164L-79 -110L-60 -57L-19 -19L91 -69L176 -158L265 -252L287 -274L318 -274L164 85L35 331L-22 381L-72 410L-117 416L-167 381L-148 280L-79 220L22 132L85 88L258 -22L369 -110L438 -183"],"h":[561,"M-32 -183L113 -315L343 -482L447 -605L469 -702L394 -718L324 -662L255 -586L180 -457L101 -309L13 -32L110 -148L192 -252L287 -315L328 -334L350 -312L340 -261L290 -183L261 -76L284 -19L350 -19L413 -63L482 -129L529 -183"],"i":[249,"M-32 -183L38 -236L60 -328L-38 -85L-19 -22L54 -6L132 -69L183 -129L217 -183M123 -476L94 -438"],"m":[687,"M-32 -183L47 -255L76 -321L-35 -28L38 -104L167 -252L233 -309L280 -337L302 -340L309 -312L296 -274L208 -107L318 -195L403 -261L491 -293L447 -230L400 -94L413 -38L472 -19L561 -69L655 -183"],"n":[580,"M148 -328L41 -25L183 -186L271 -280L334 -318L381 -337L394 -312L331 -195L290 -101L293 -47L328 -16L387 -25L450 -69L513 -132L548 -183"],"o":[391,"M195 -337L142 -365L66 -315L-6 -233L-41 -161L-57 -76L13 -9L101 -41L183 -110L230 -208L239 -246L239 -284L220 -284M167 -158L183 -101L214 -72L255 -76L296 -110L359 -183"],"p":[356,"M25 -359L-72 -57L-176 192L-227 350L-255 369L-91 -38L-44 -13L85 -63L208 -135L258 -227L268 -299L227 -346L139 -321L72 -274L16 -198L-25 -148L-91 -32"],"r":[369,"M-32 -183L35 -287L154 -463L47 -391L47 -365L60 -356L258 -353L145 -214L82 -101L98 -22L186 -28L296 -132L337 -183"],"s":[302,"M-32 -183L9 -217L35 -261L66 -328L117 -394L249 -447L293 -454L343 -444L350 -413L343 -381L328 -365M54 -274L72 -233L161 -183L198 -135L195 -88L151 -35L79 6L32 28L-25 32L-35 19L-35 -16L-16 -35"],"t":[290,"M-32 -183L19 -224L54 -261L110 -337L183 -457L217 -510L183 -517L9 -151L-6 -66L19 -22L98 -28L192 -110L258 -183M54 -346L258 -356"],"u":[495,"M47 -309L-19 -217L-54 -123L-57 -57L-9 -28L79 -54L145 -139L227 -239L293 -353L324 -343L214 -164L205 -98L202 -54L255 -22L321 -41L413 -120L463 -183"],"w":[554,"M69 -346L-13 -227L-57 -120L-63 -69L-50 -32L-3 -19L57 -41L120 -113L195 -227L236 -290L265 -287L205 -176L195 -85L224 -32L280 -16L391 -82L501 -205L551 -312L551 -369L529 -422L476 -435"],"y":[488,"M88 -312L3 -233L-32 -186L-47 -132L-54 -85L-38 -47L13 -32L69 -47L176 -151L280 -277L334 -334L369 -331L274 -139L183 98L107 230L28 346L-28 397L-135 394L-167 346L-123 252L-16 167L123 66L265 -9L406 -123L457 -183"],"É":[745,"M85 -451L109 -600L144 -656L202 -709L279 -737L670 -737L384 -737L346 -579L325 -430L571 -430L321 -430L300 -276L279 -162L240 -81L218 -42L177 -11L226 -35L554 -32L620 -74M626 -1116L618 -1073L597 -1020L572 -981L548 -950"]," ":[302,""]};
+  const GLYPHS = {" ":[200,""],"C":[654,"M635 -390L662 -409L675 -426L684 -449L688 -479L682 -503L671 -521L633 -546L563 -559L489 -557L413 -543L339 -516L283 -488L217 -443L178 -409L130 -356L92 -298L66 -242L53 -192L48 -134L54 -95L65 -64L99 -20L129 -1L158 11L247 26L361 15L476 -21L563 -68L642 -141"],"F":[485,"M89 -415L53 -439L43 -463L55 -486L87 -506L130 -520L206 -534L345 -547L368 -542M179 52L156 54L136 45L119 27L109 1L105 -69L123 -161L155 -241L212 -340L273 -425L361 -526L371 -543L401 -551L540 -549L623 -542L672 -529L695 -515L702 -497L693 -462L669 -431M201 -312L386 -321L508 -320"],"L":[663,"M525 -139L557 -128L595 -97L614 -71L623 -40L621 -10L606 17L577 37L545 47L488 50L413 35L199 -55L107 -83L57 -86L21 -79L-10 -57L-19 -37L-14 -19L-5 -10L29 -7L79 -25L129 -59L168 -93L202 -135L354 -393L425 -486L465 -520L507 -539L530 -542L553 -538L565 -533L573 -520"],"M":[870,"M50 -429L23 -453L18 -479L41 -507L81 -527L154 -543L256 -555L351 -553L403 -542L411 -524L396 -313L406 -205L420 -158L440 -125L461 -110L495 -106L541 -121L598 -162L677 -237L846 -428L859 -434L876 -431M397 -475L384 -477L372 -471L327 -402L249 -267L201 -160L177 -81L174 -22L184 -1L198 3L216 -6L227 -29M943 -521L889 -447L824 -315L773 -179L747 -81L740 5L745 45L755 75L767 94L787 111L806 116L835 116"],"U":[655,"M24 -371L15 -390L12 -413L25 -453L61 -495L111 -528L201 -558L277 -569L349 -562L371 -551L387 -535L396 -506L395 -491L375 -439L327 -360L207 -184L185 -145L170 -105L168 -58L185 -20L215 -2L258 -3L299 -19L335 -41L421 -120L486 -196L575 -320L622 -362L723 -517M602 -337L603 -312L570 -235L540 -134L527 -70L523 -3L530 55L547 91L575 111L617 115"],"V":[469,"M51 -430L22 -455L18 -477L24 -491L41 -507L67 -522L136 -540L227 -550L355 -547L405 -530L413 -520L413 -501M252 -543L284 -453L297 -339L295 -159L285 -22L275 -7M292 -47L312 -49L401 -195L559 -402L677 -536L726 -585L750 -602"],"W":[1077,"M195 -232L134 -259L94 -291L64 -335L49 -380L48 -430L65 -477L96 -517L140 -547L179 -561L227 -569L326 -562L415 -534L574 -471L642 -453M589 -461L429 -369L363 -314L313 -260L271 -191L250 -131L244 -79L254 -25L285 19L323 41L371 45L426 32L481 4L533 -35L579 -85L652 -184L672 -193M706 -297L679 -241L673 -178L681 -111L704 -49L732 -9L775 22L820 29L869 16L917 -19L959 -69L1000 -140L1026 -209L1039 -263L1047 -329L1040 -402L1022 -466M971 -497L1006 -473L1031 -467L1096 -471"],"a":[291,"M162 -91L165 -71L159 -38L163 -17L177 -4L199 -6L227 -18L253 -40L284 -74L316 -123M197 -187L183 -213L152 -222L119 -212L81 -183L48 -142L20 -87L12 -49L15 -24L23 -9L38 -2L59 -3L94 -25L139 -77L178 -111L223 -186L252 -213"],"d":[331,"M180 -140L202 -147L264 -227L336 -331L374 -401L398 -467L405 -515L397 -549L387 -557L371 -561L335 -549L296 -510L257 -450L220 -361L195 -267L181 -167L182 -73L198 -21L210 -9L225 -4L249 -9L268 -19L314 -61L356 -122M181 -181L151 -197L125 -198L100 -187L63 -155L31 -112L9 -65L5 -39L12 -8L22 1L37 4L65 -5L99 -32L159 -96L178 -106"],"e":[215,"M40 -127L57 -117L81 -115L108 -122L131 -136L150 -157L160 -183L160 -205L153 -222L141 -228L123 -228L93 -208L58 -164L27 -103L19 -63L26 -27L46 -6L75 1L117 -3L159 -25L201 -66L241 -124"],"g":[252,"M185 -203L181 -211L167 -218L132 -220L104 -208L70 -178L36 -127L19 -85L14 -50L23 -17L34 -9L53 -8L92 -30L124 -65L182 -155L194 -165M186 -180L206 -143L208 -68L185 35L151 115L104 187L54 242L3 271L-19 274L-40 269L-51 253L-51 223L-38 192L-15 157L61 77L167 -3"],"h":[269,"M10 -3L14 -63L37 -138L84 -233L142 -320L188 -370L237 -402L263 -410L284 -409L301 -402L308 -389M12 -39L30 -49L74 -114L123 -166L147 -186L196 -213M167 -189L142 -113L137 -70L144 -30L159 -13L192 -13L223 -30L260 -72L293 -122"],"i":[140,"M99 -213L84 -201L64 -175L26 -100L10 -51L10 -27L15 -11L28 -4L45 -5L85 -24L125 -65L165 -122M151 -327L130 -305"],"m":[374,"M10 -36L29 -46L70 -105L121 -162L150 -185L175 -191L181 -186L184 -175L168 -117L172 -105M105 -209L92 -205L69 -183L29 -113L12 -64L11 -1M122 -39L137 -52L158 -91L242 -168L279 -196L301 -198L319 -210M292 -196L294 -182L265 -133L244 -71L242 -29L257 -2L268 2L288 0L318 -17L353 -55L399 -123"],"n":[269,"M10 -36L29 -46L66 -104L112 -157L145 -185L195 -213M106 -209L91 -205L68 -183L29 -116L12 -66L10 -2M161 -187L164 -173L146 -129L137 -71L144 -33L159 -14L193 -13L220 -28L257 -68L293 -123"],"o":[235,"M96 -197L49 -146L21 -86L16 -56L21 -30L33 -13L50 -5L75 -3L98 -8L143 -38L180 -85L204 -142L207 -168L203 -191L194 -206L179 -218L155 -225L131 -222L107 -211"],"p":[287,"M-304 163L-303 189L-291 212L-266 228L-231 236L-194 232L-160 222L-127 204L-89 174L-37 113L8 43L122 -209L143 -245L171 -275M18 -44L53 -12L83 -2L123 2L184 -3L222 -20L249 -41L313 -120M74 -245L104 -246L138 -218L166 -181L193 -125L201 -83L196 -53L184 -31L153 -3"],"r":[212,"M97 -244L115 -217L151 -187L159 -169L150 -144L98 -81L80 -50L78 -27L87 -7L99 -3L118 -5L160 -27L201 -69L237 -122M101 -271L98 -255L51 -164L-3 -79"],"s":[244,"M9 -15L31 1L80 10L123 7L152 -2L180 -18L216 -51L269 -124M69 5L114 -19L126 -52L117 -71L70 -117L56 -142L51 -165L63 -213L97 -253L141 -274L183 -272L197 -261L201 -251"],"t":[137,"M6 -163L36 -182L95 -198L156 -199M163 -123L118 -61L78 -21L41 -5L23 -4L12 -11L5 -36L12 -72L45 -145L96 -238L147 -309L169 -326L189 -329"],"u":[275,"M99 -213L79 -196L58 -165L18 -79L9 -36L13 -15L24 -5L53 -7L78 -19L156 -94L203 -181L234 -213M141 -75L150 -11L163 -4L188 -6L215 -19L245 -46L301 -122"],"w":[361,"M98 -213L77 -195L56 -165L15 -75L8 -35L12 -15L23 -5L59 -9L87 -27L155 -95L185 -151L208 -173M140 -74L146 -19L165 -2L189 -1L210 -7L261 -41L312 -101L343 -167L349 -197L347 -227L336 -244L319 -247"],"y":[260,"M99 -213L80 -199L61 -173L17 -81L7 -37L12 -15L23 -5L44 -5L65 -12L114 -55L155 -119L187 -192M187 -192L197 -179L204 -148L202 -68L185 2L145 99L98 176L38 242L11 261L-14 271L-41 273L-60 267L-70 243L-66 218L-50 185L-20 143L57 65L151 -3"],"É":[604,"M89 -415L53 -439L43 -463L55 -485L85 -505L123 -519L175 -530L368 -549L547 -550L618 -543L671 -530L694 -516L702 -498L693 -462L669 -431M222 -311L407 -321L533 -319M421 -545L414 -530L330 -447L229 -332L157 -224L124 -159L104 -97L99 -47L109 -9L123 10L144 25L202 42L293 44L395 29L476 4L542 -31L594 -75L633 -130M545 -621L655 -698"]};
+  const KERN = { Fo: -54, LU: -120, UV: -30, "VÉ": -70 };
+  // the LUVÉ wordmark itself, letter by letter (left 22.3, right 819.6, baseline 251.6)
+  const LOGO = ["M22.3,246.48h22.82V74.12h-22.82v-4.64h92.12v4.64h-25.35v172.36h32.39c49.86,0,61.13-22.19,61.13-52.12v-5.16h5.07v61.93H22.3v-4.64Z","M206.73,69.84h88.74v4.64h-22.82v113.53c0,33.03,8.17,58.31,49.3,58.31,27.33,0,50.42-17.03,50.42-52.12v-98.05c0-14.96-4.51-21.67-18.87-21.67h-8.17v-4.64h78.6v4.64h-30.15c-10.14,0-14.65,6.71-14.65,21.67v96.5c0,37.93-22.54,62.96-74.37,62.96-45.92,0-76.06-24.25-76.06-64.25v-116.88h-21.97v-4.64Z","M423.93,69.84h94.65v4.64h-27.33l52.4,129.01,41.41-102.95c1.97-5.16,3.38-11.61,3.38-16.51,0-6.19-4.23-9.55-13.8-9.55h-7.33v-4.64h53.81v4.64h-4.51c-7.61,0-13.8,2.32-25.35,30.45l-61.97,150.68h-11.27l-74.09-181.13h-20v-4.64Z","M654.23,246.84h22.82V74.48h-55.92v-4.64h190.58v51.35h-5.07v-3.61c0-23.48-18.87-43.09-52.4-43.09h-33.24v78.95h19.44c18.31,0,27.89-9.55,27.89-34.06v-2.84h5.07v81.53h-5.07v-5.93c0-18.32-9.58-34.06-27.89-34.06h-19.44v88.76h40.57c46.2,0,52.96-35.09,52.96-49.8v-3.61h5.07v58.05h-165.36v-4.64ZM750.86,23.4c6.76-12.39,7.61-14.19,16.06-14.19,7.89,0,10.7,2.58,10.7,6.45,0,1.81-2.25,5.93-6.76,10.32l-36.9,35.86h-3.66l20.56-38.44Z"];
+  const LX = 22.3, LW = 797.3, LY = 251.6;
   const W = loader.clientWidth || innerWidth, H = loader.clientHeight || innerHeight;
   const phone = W < 768, dpr = Math.min(window.devicePixelRatio || 1, 2);
   const box = document.createElement("div");
@@ -5490,7 +5495,7 @@ function playXmasLoader(loader) {
   luveAnim(box, [{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
 
   // ── one knitted stitch: two slanted loops, like a small V ──
-  const px = Math.max(3, Math.round(Math.min(Math.max((H * 0.285) / 49, 3.2), 7.5) * dpr)); // device pixels
+  const px = Math.max(3, Math.round(Math.min(Math.max((H * (phone ? 0.245 : 0.285)) / 49, 3.2), 7.5) * dpr)); // device pixels
   const cell = px / dpr;
   const stitch = (fill, shade) => {
     const c = document.createElement("canvas");
@@ -5626,7 +5631,7 @@ function playXmasLoader(loader) {
 
   // ── the handwriting ──
   const NS = "http://www.w3.org/2000/svg";
-  const lines = phone ? XMAS.phone : XMAS.wide, LEAD = phone ? 1330 : 1420;
+  const lines = phone ? XMAS.phone : XMAS.wide, LEAD = phone ? 960 : 1060;
   const svg = document.createElementNS(NS, "svg");
   const pens = [];
   // the letters are stored as points: run a smooth curve through them
@@ -5638,31 +5643,62 @@ function playXmasLoader(loader) {
     }
     return d;
   };
-  let widest = 0;
-  const widths = lines.map((l) => [...l].reduce((w, c) => w + GLYPHS[c][0], 0));
-  widest = Math.max.apply(null, widths);
-  lines.forEach((l, row) => {
-    let x = (widest - widths[row]) / 2;
-    [...l].forEach((ch) => {
-      const [adv, d] = GLYPHS[ch];
-      if (!d) pens.push({ rest: 70 });
-      d.split("M").filter(Boolean).forEach((sub) => {
-        const pts = sub.split("L").map((q) => q.trim().split(" ").map(Number)).map((q) => [q[0] + x, q[1] + row * LEAD]);
-        if (pts.length < 2) return;
+  const CAP = 530, K = CAP / 181; // height of the wordmark next to the handwriting
+  const words = (l) => (XMAS.brandLuve ? l.split(/(LUVÉ)/) : [l]);
+  const set = lines.map((l, row) => {
+    let x = 0, x0 = 1e9, x1 = -1e9;
+    const out = [];
+    words(l).forEach((w) => {
+      if (XMAS.brandLuve && w === "LUVÉ") {
+        const at = x + 40;
+        out.push({ logo: at, row });
+        x0 = Math.min(x0, at);
+        x1 = Math.max(x1, at + LW * K);
+        x = at + LW * K + 70;
+        return;
+      }
+      [...w].forEach((ch, i) => {
+        const [adv, d] = GLYPHS[ch];
+        if (!d) out.push({ rest: 70 });
+        d.split("M").filter(Boolean).forEach((sub) => {
+          const pts = sub.split("L").map((q) => q.trim().split(" ").map(Number)).map((q) => [q[0] + x, q[1] + row * LEAD]);
+          if (pts.length < 2) return;
+          pts.forEach((q) => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); });
+          out.push({ pts });
+        });
+        x += adv + (KERN[w.substr(i, 2)] || 0);
+      });
+    });
+    return { out, x0, x1 };
+  });
+  const widest = Math.max.apply(null, set.map((l) => l.x1 - l.x0));
+  set.forEach((l, row) => {
+    const dx = (widest - (l.x1 - l.x0)) / 2 - l.x0;
+    l.out.forEach((o) => {
+      if (o.rest) return pens.push(o);
+      if (o.pts) {
         const el = document.createElementNS(NS, "path");
-        el.setAttribute("d", smooth(pts));
+        el.setAttribute("d", smooth(o.pts.map((q) => [q[0] + dx, q[1]])));
         svg.appendChild(el);
         pens.push({ el });
+        return;
+      }
+      LOGO.forEach((d) => {
+        const el = document.createElementNS(NS, "path");
+        el.setAttribute("d", d);
+        el.setAttribute("transform", "translate(" + (o.logo + dx - LX * K) + " " + (row * LEAD - LY * K) + ") scale(" + K + ")");
+        el.setAttribute("fill", XMAS.light);
+        svg.appendChild(el);
+        pens.push({ el, mark: true });
       });
-      x += adv;
     });
     if (row < lines.length - 1) pens.push({ rest: 150 });
   });
-  const box0 = [-120, -900, widest + 240, (lines.length - 1) * LEAD + 1330];
+  const box0 = [-60, -780, widest + 120, (lines.length - 1) * LEAD + 1080];
   svg.setAttribute("viewBox", box0.join(" "));
   const room = H - 2 * (edge + ROWS * cell); // free height between the bands
-  const wide = Math.min(W * (phone ? 0.84 : 0.66), (room * 0.86 * box0[2]) / box0[3], 860);
-  const thick = (phone ? 1.9 : 2.5) * (box0[2] / wide);
+  const wide = Math.min(W * (phone ? 0.86 : 0.68), (room * 0.9 * box0[2]) / box0[3], 900);
+  const thick = (phone ? 1.6 : 2) * (box0[2] / wide);
   svg.setAttribute("fill", "none");
   svg.setAttribute("stroke", XMAS.light);
   svg.setAttribute("stroke-width", thick.toFixed(1));
@@ -5672,19 +5708,29 @@ function playXmasLoader(loader) {
   svg.style.cssText = "position:absolute;left:50%;top:50%;width:" + wide + "px;transform:translate(-50%,-50%);overflow:visible";
   box.appendChild(svg);
   // one pen at an even pace: each stroke starts exactly where and when the last one ended
+  const MARK = 190; // each letter of the wordmark: outline first, then it fills in
   let ink = 0, rests = 0;
-  pens.forEach((p) => (p.el ? (ink += p.len = p.el.getTotalLength()) : (rests += p.rest)));
+  pens.forEach((p) => {
+    if (!p.el) return (rests += p.rest);
+    p.len = p.el.getTotalLength();
+    if (p.mark) rests += MARK;
+    else ink += p.len;
+  });
   const pace = (XMAS.writeFor - rests) / ink;
   let at = XMAS.writeFrom;
   pens.forEach((p) => {
     if (!p.el) return (at += p.rest);
-    const ms = p.len * pace, L = p.len + 1;
+    const L = p.len + 1, ms = p.mark ? MARK * 2.4 : p.len * pace;
+    if (p.mark) p.el.style.strokeWidth = (thick / K).toFixed(2);
     p.el.style.strokeDasharray = L + " " + (L + thick * 2);
     p.el.animate([{ strokeDashoffset: L, opacity: 0 }, { strokeDashoffset: L, opacity: 1, offset: 0.001 }, { strokeDashoffset: 0, opacity: 1 }], {
-      duration: Math.max(ms, 16), delay: at, fill: "both", easing: "linear",
+      duration: Math.max(ms, 16), delay: at, fill: "both", easing: p.mark ? "ease-in-out" : "linear",
     });
-    at += ms;
+    if (p.mark)
+      p.el.animate([{ fillOpacity: 0, strokeOpacity: 1 }, { fillOpacity: 1, strokeOpacity: 0 }], { duration: 520, delay: at + ms * 0.55, fill: "both", easing: "ease-in-out" });
+    at += p.mark ? MARK : ms;
   });
+  at += pens[pens.length - 1].mark ? MARK * 1.4 : 0;
 
   // the site's own snow falls in front while this plays, and simply carries on afterwards
   const snow = document.getElementById("luve-snow");
