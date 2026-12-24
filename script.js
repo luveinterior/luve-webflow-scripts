@@ -6095,7 +6095,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     // Showroom 頁呢幾種自己處理（Section 51）；其他 "#" 連結（例如評語嘅 prev / next）照舊擋住彈返頁頂
-    if (anchor.matches(".sr-index-link, [data-sr-enquire], [data-sr-mode]")) return;
+    if (anchor.matches(".sr-index-link, .sr-row-go, [data-sr-enquire], [data-sr-mode]")) return;
     anchor.addEventListener("click", function (e) {
       e.preventDefault();
       // href="#" (e.g. Contact page links handled by other scripts) is not a scroll target
