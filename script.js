@@ -5663,18 +5663,25 @@ function playXmasLoader(loader) {
   like(mark, said && said.querySelector(".intro-luve"));
   tag.append(mark, " design");
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-  const show = (el, on) =>
-    luveAnim(el, [{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: XMAS.fade, easing: "cubic-bezier(.45,0,.55,1)" });
+  // resolves when the fade has really finished on screen, so a slow phone never shows both lines at once
+  const show = (el, on) => {
+    const a = luveAnim(el, [{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: XMAS.fade, easing: "cubic-bezier(.45,0,.55,1)" });
+    return Promise.race([a.finished.catch(() => {}), wait(XMAS.fade + 2500)]);
+  };
   const play = async () => {
     // never show the words in a stand-in font, but never wait long for it either
-    const ready = document.fonts ? document.fonts.load('40px "Bauer Bodoni"').catch(() => {}) : null;
+    const ready = Promise.all(
+      [greeting.firstChild, greeting.lastChild, tag, mark].map((el) => {
+        const c = getComputedStyle(el);
+        return document.fonts.load(c.fontWeight + " 40px " + c.fontFamily, "LUVÉ a").catch(() => {});
+      })
+    );
     await Promise.all([wait(XMAS.textFrom), Promise.race([ready, wait(2000)])]);
-    show(greeting, true);
-    await wait(XMAS.fade + XMAS.greet);
-    show(greeting, false);
-    await wait(XMAS.fade);
-    show(slogan, true);
-    await wait(XMAS.fade + XMAS.slogan);
+    await show(greeting, true);
+    await wait(XMAS.greet);
+    await show(greeting, false);
+    await show(slogan, true);
+    await wait(XMAS.slogan);
   };
 
   // the site's own snow falls in front while this plays, and simply carries on afterwards
