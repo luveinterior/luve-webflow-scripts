@@ -11266,7 +11266,7 @@ initPopupHoverReveal({
 //       落咗去：script 複製一粒淨係得 icon 嘅，喺 GET IN TOUCH 左邊，同兩粒掣一齊升上嚟
 //       手機：得一粒圓掣，長期喺右下角，返頂掣喺佢上面淡入（日頭見到月亮、夜晚見到太陽），提示字喺粒掣入面打開
 //   - 空間列表：hover 變色同 Profile 嘅 Services 一樣；click 用 ease in out 捲落去對應空間
-//       手機 / 平板：撳房名 = 換相 + 嗰個空間嘅簡介；再撳一次、或者撳張相 = 落去嗰個空間
+//       手機 / 平板：一疊相，撳房名 = 打開 / 合埋張相，撳箭嘴 = 落去嗰個空間；可以同時打開幾張
 //   - 相片：入場由下揭開；hover 慢慢放大
 //   - GET IN TOUCH（data-sr-enquire）：打開 enquiry panel
 // =====================================================
@@ -11289,6 +11289,7 @@ initPopupHoverReveal({
 
   const io = "cubic-bezier(.65,0,.35,1)";
   const out = "cubic-bezier(.22,1,.36,1)";
+  const rowEase = "cubic-bezier(.45,0,.15,1)"; // same as the Home rows (section 52)
   const st = document.createElement("style");
   st.id = "luve-showroom-css";
   st.textContent = `
@@ -11303,29 +11304,36 @@ initPopupHoverReveal({
     /* 相排成一條「菲林」，換房時一齊推上 / 推落（同 Profile 嘅 Services 一樣） */
     .sr-index-photos{overflow:hidden}
     html body .sr-index-img{opacity:1;padding-bottom:0;transform:translate3d(0,calc((var(--n) - var(--on,0)) * 100%),0);transition:transform .6s cubic-bezier(.215,.61,.355,1)}
-    /* 手機 / 平板：撳房名換相；scroll 唔會改變任何嘢。相會黐住頂，撳最底嗰個房都見到相 */
-    .sr-index.is-tap .sr-index-link{opacity:.3;transition:opacity .4s ease;-webkit-tap-highlight-color:transparent}
-    .sr-index.is-tap .sr-index-link.is-on{opacity:1}
-    html body .sr-index.is-tap .sr-index-photos{display:block;position:sticky;top:var(--itop);height:var(--ih);min-height:0;align-self:start;z-index:1}
-    html body .sr-index.is-tap .sr-index-left{min-height:var(--ih)}
-    @media (min-width:768px) and (max-width:991px){html body .sr-index.is-tap{grid-template-columns:minmax(0,.82fr) minmax(0,1fr)}}
-    @media (max-width:767px){
-      html body .sr-index.is-tap{display:flex;flex-direction:column}
-      html body .sr-index.is-tap .sr-index-left{display:contents}
-      .sr-index.is-tap .sr-intro{margin-bottom:40px}
-      html body .sr-index.is-tap .sr-index-photos{order:1;flex:none;width:100%;margin-bottom:22px}
-      html body .sr-index.is-tap .sr-index-list{order:2}
-      .sr-index.is-tap .sr-index-link{width:100%}
-    }
-    /* 相上面嘅簡介 + 圓掣：撳張相 = 落去嗰個空間 */
-    .sr-index-go{display:none;position:absolute;inset:0;z-index:2;width:100%;margin:0;padding:0;border:0;background:linear-gradient(to top,rgba(34,24,17,.72),rgba(34,24,17,.34) 26%,rgba(34,24,17,0) 52%);color:#f0e8dd;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-    .is-tap .sr-index-go{display:block}
-    .sr-index-cap{position:absolute;left:18px;right:78px;bottom:18px;min-height:44px;display:flex;align-items:center;font-size:15px;line-height:1.4;opacity:0;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease}
-    .sr-index-cap.is-on{opacity:1;transform:none;transition:opacity .5s ease .25s,transform .6s ${out} .25s}
-    .sr-index-go i{position:absolute;right:16px;bottom:18px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:rgba(30,32,34,.42);-webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75)}
-    .sr-index-go i svg{display:block;width:16px;height:16px}
-    .sr-index-go:focus-visible{outline:2px solid #b58c67;outline-offset:3px}
-    @media (min-width:768px){.sr-index-cap{left:26px;right:96px;bottom:26px;font-size:17px}.sr-index-go i{right:26px;bottom:26px}}
+    /* 手機 / 平板：空間列表變成一疊相（同 Home 嘅 Featured Projects 一樣）。
+       撳房名 = 由嗰條向下打開張相，上面嘅嘢同房名自己都唔會郁；撳箭嘴 = 落去嗰個空間 */
+    .sr-rows{display:none}
+    html body .sr-index.is-tap{display:block}
+    .is-tap .sr-index-list,html body .sr-index.is-tap .sr-index-photos{display:none}
+    .sr-index.is-tap .sr-intro{margin-bottom:40px}
+    .is-tap .sr-rows{display:block;position:relative;height:var(--h);overflow:hidden;overflow-anchor:none}
+    .sr-row{position:absolute;left:0;top:0;width:100%;height:var(--open);transform:translate3d(0,var(--y),0)}
+    .sr-row::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--gap);background:var(${BG})}
+    .sr-row-main{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#5d4a3b;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none}
+    .sr-row-main img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transform:translate3d(0,var(--iy),0)}
+    .sr-row-main::before,.sr-row-main::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
+    .sr-row-main::before{background:rgba(50,32,20,.46)}
+    .sr-row-main::after{background:linear-gradient(180deg,rgba(28,15,6,.58),rgba(28,15,6,0) 44%,rgba(28,15,6,0) 74%,rgba(28,15,6,.3));opacity:0}
+    .sr-row.is-open .sr-row-main::before{opacity:0}
+    .sr-row.is-open .sr-row-main::after{opacity:1}
+    html body .sr-row .sr-index-link{position:absolute;z-index:2;left:var(--pad);top:0;height:var(--shut);display:flex;align-items:center;margin:0;padding:0;color:#f0e8dd!important;white-space:nowrap;opacity:1}
+    @media (max-width:359px){html body .sr-row .sr-index-link{font-size:9.6vw}}
+    .sr-row-ico{position:absolute;z-index:2;right:var(--pad);top:calc(var(--shut) / 2 - 8px);width:16px;height:16px;color:#f0e8dd}
+    .sr-row-ico path{transform-origin:8px 8px}
+    .sr-row.is-open .sr-row-ico path:last-child{transform:scaleY(0)}
+    .sr-row-go{position:absolute;z-index:3;right:calc(var(--pad) - 4px);top:calc(var(--open) - 48px - var(--pad) + 4px);display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;color:#f0e8dd;background:rgba(30,32,34,.42);-webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75);opacity:0;visibility:hidden;-webkit-tap-highlight-color:transparent}
+    .sr-row-go svg{display:block;width:18px;height:18px}
+    .sr-row.is-open .sr-row-go{opacity:1;visibility:visible}
+    .sr-row :is(.sr-row-main,.sr-row-go):focus-visible{outline:2px solid #b58c67;outline-offset:-4px}
+    .sr-rows.is-ready{transition:height .8s ${rowEase}}
+    .is-ready :is(.sr-row,.sr-row-main img,.sr-row-ico path){transition:transform .8s ${rowEase}}
+    .is-ready :is(.sr-row-main)::before,.is-ready :is(.sr-row-main)::after{transition:opacity .8s ${rowEase}}
+    .is-ready .sr-row-go{transition:opacity .25s ease,visibility 0s linear .25s}
+    .is-ready .is-open .sr-row-go{transition:opacity .45s ease .35s,visibility 0s}
     .sr-room-photos{scroll-snap-type:x mandatory;scroll-padding-inline:7vw;scrollbar-width:none}
     @media (max-width:479px){.sr-room-photos{scroll-padding-inline:5vw}}
     .sr-photo{scroll-snap-align:start}
@@ -11646,8 +11654,7 @@ initPopupHoverReveal({
   const links = [...main.querySelectorAll(".sr-index-link")];
   const pics = [...main.querySelectorAll(".sr-index-img")];
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  let ready = false, roomOn = 0, tap = false;
-  const caps = [];
+  let ready = false;
   pics.forEach((p, n) => p.style.setProperty("--n", n));
   const show = (i) => {
     links.forEach((l, n) => l.classList.toggle("is-on", n === i));
@@ -11658,8 +11665,6 @@ initPopupHoverReveal({
       gsap.to(links[i], { opacity: 1, ...t });
     }
     pics.forEach((p) => p.style.setProperty("--on", i));
-    caps.forEach((c, n) => c.classList.toggle("is-on", n === i));
-    roomOn = i;
   };
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const roomOf = (l) => document.getElementById((l.getAttribute("href") || "").split("#")[1]);
@@ -11682,68 +11687,98 @@ initPopupHoverReveal({
       if (!target) return;
       e.preventDefault();
       e.stopPropagation();
-      if (tap && i !== roomOn) return show(i); // first tap shows the room, second tap goes there
       goTo(target);
     });
   });
   show(0);
   ready = true;
 
-  // Phones and tablets have no hover: tapping a name changes the photo, and scrolling never
-  // does. The photo stays under the nav (plain position: sticky) while the names pass, so it
-  // is always in view when a name is tapped. It carries the room's own line (read from the
-  // room below, so there is one place to edit it); tapping the photo goes to that room.
+  // Phones and tablets: the list becomes a stack of photos, like the Home rows (section 52).
+  // A tap opens that photo downwards. The other rows stay as they are, so nothing above the
+  // finger ever moves and every name stays where it was tapped. The arrow goes to the room.
+  // Names and photos are read from the Designer list, so there is one place to edit them.
   const index = main.querySelector(".sr-index");
-  const frame = index && index.querySelector(".sr-index-photos");
-  if (frame && links.length > 1) {
-    const go = document.createElement("button");
-    go.type = "button";
-    go.className = "sr-index-go";
-    go.innerHTML =
-      '<i aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9"/></svg></i>';
-    links.forEach((l) => {
-      const room = roomOf(l), text = room && room.querySelector(".sr-room-text");
-      const c = document.createElement("span");
-      c.className = "sr-index-cap";
-      // the line may already be split into rows for its own animation
-      const rows = text ? [...text.children] : [];
-      c.textContent = (rows.length ? rows.map((x) => x.textContent.trim()).join(" ") : text ? text.textContent : "").replace(/\s+/g, " ").trim();
-      go.appendChild(c);
-      caps.push(c);
+  if (index && links.length > 1 && pics.length >= links.length) {
+    const box = document.createElement("div");
+    box.className = "sr-rows";
+    const rows = links.map((l, i) => {
+      const name = l.textContent.trim(), row = document.createElement("div");
+      row.className = "sr-row" + (i ? "" : " is-open");
+      row.innerHTML =
+        '<button type="button" class="sr-row-main"><span class="sr-index-link"></span><svg class="sr-row-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12"/><path d="M8 2v12"/></svg></button>' +
+        '<a class="sr-row-go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9"/></svg></a>';
+      const btn = row.firstChild, go = row.lastChild, img = pics[i].cloneNode();
+      img.className = "";
+      img.removeAttribute("style");
+      img.sizes = "92vw";
+      btn.prepend(img);
+      btn.querySelector(".sr-index-link").textContent = name;
+      go.href = l.getAttribute("href");
+      go.setAttribute("aria-label", "See " + name);
+      btn.addEventListener("click", () => toggle(i));
+      go.addEventListener("click", (e) => {
+        const room = roomOf(l);
+        if (!room) return;
+        e.preventDefault();
+        e.stopPropagation();
+        goTo(room);
+      });
+      box.appendChild(row);
+      return row;
     });
-    go.addEventListener("click", () => {
-      const room = roomOf(links[roomOn]);
-      if (room) goTo(room);
-    });
-    frame.appendChild(go);
-    const label = () => go.setAttribute("aria-label", "See " + links[roomOn].textContent.trim());
-    links.forEach((l) => l.addEventListener("click", label));
-    let lastW = 0;
+    index.appendChild(box);
+
+    let m = null, lastW = innerWidth, settle = 0;
+    const draw = () => {
+      let y = 0;
+      rows.forEach((r) => {
+        const open = r.classList.contains("is-open");
+        r.firstChild.setAttribute("aria-expanded", String(open));
+        r.style.setProperty("--y", y + "px");
+        r.style.setProperty("--iy", open ? "0px" : -(m.open - m.shut) / 2 + "px");
+        r._y = y;
+        y += (open ? m.open : m.shut) + m.gap;
+      });
+      box.style.setProperty("--h", y - m.gap + "px");
+    };
     const layout = () => {
-      tap = innerWidth < 992 || !canHover;
+      const tap = innerWidth < 992 || !canHover;
       index.classList.toggle("is-tap", tap);
+      m = null;
       if (!tap) return;
-      const probe = document.createElement("div");
-      probe.style.cssText = "position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
-      document.body.appendChild(probe);
-      const vh = probe.offsetHeight;
-      probe.remove();
-      const set = (k, v) => index.style.setProperty(k, Math.round(v) + "px");
-      const cs = getComputedStyle(index);
-      const inner = index.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      if (innerWidth < 768) {
-        set("--itop", 92);
-        set("--ih", Math.min(inner * 0.92, Math.max(vh * 0.42, 220)));
-      } else {
-        const h = Math.min(vh - 160, Math.max(inner * 0.92, 520));
-        set("--itop", 100 + Math.max(0, (vh - 160 - h) / 2));
-        set("--ih", h);
+      const phone = innerWidth < 768, w = box.offsetWidth;
+      m = { gap: phone ? 10 : 14, shut: phone ? 76 : 104, open: Math.round(phone ? w * 1.08 : w * 0.66) };
+      // always short enough to see the whole photo under the nav
+      m.open = Math.max(m.shut * 2.4, Math.min(m.open, innerHeight - (phone ? 210 : 230)));
+      const v = { "--gap": m.gap, "--shut": m.shut, "--open": m.open, "--pad": phone ? 18 : 28 };
+      Object.keys(v).forEach((k) => box.style.setProperty(k, v[k] + "px"));
+      draw();
+    };
+    const toggle = (i) => {
+      const open = rows[i].classList.toggle("is-open");
+      draw();
+      if (open) {
+        // only when the photo would open below the screen: bring it up by just that much
+        const y = box.getBoundingClientRect().top + rows[i]._y, navH = innerWidth < 768 ? 84 : 100;
+        const by = Math.min(y + m.open + 20 - innerHeight, y - navH);
+        if (by > 2) {
+          if (still) window.scrollBy(0, by);
+          else if (window.lenis) window.lenis.scrollTo(window.scrollY + by, { duration: 0.8, easing: easeInOut, force: true });
+          else window.scrollBy({ top: by, behavior: "smooth" });
+        }
       }
+      // The page below has moved. Each trigger under the list is measured again by itself:
+      // ScrollTrigger.refresh() would jump to the top for a moment and flip the phone nav.
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        if (!window.ScrollTrigger) return;
+        ScrollTrigger.getAll().forEach((t) => {
+          if (t.trigger && !t.pin && index.compareDocumentPosition(t.trigger) & Node.DOCUMENT_POSITION_FOLLOWING && !index.contains(t.trigger)) t.refresh();
+        });
+      }, 850);
     };
     layout();
-    show(0);
-    label();
-    lastW = innerWidth;
+    setTimeout(() => box.classList.add("is-ready"), 60);
     window.addEventListener("resize", () => {
       if (innerWidth === lastW) return; // the iPhone address bar only changes the height
       lastW = innerWidth;
